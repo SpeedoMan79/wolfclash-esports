@@ -1,0 +1,74 @@
+/* WolfClash warm-dark glass. Paint only: no size, spacing or layout changes to app elements.
+   Load after all other styles. Remove this block to roll back. */
+:root{
+  --bg:#0b090e!important;--s1:#19141f!important;--s2:#241c2a!important;--line:#ffb3471f!important;
+  --ink:#fff!important;--mute:#b9aca8!important;--acc:#ff7a3d!important;--lime:#ff7a3d!important;--vio:#ff7a3d!important;
+  --cy:#ffb347!important;--gold:#ffb347!important;--hd1:#14101a!important;--hd2:#0b090e!important;
+  --wc-cta:linear-gradient(100deg,#e04f67,#ff7a3d 55%,#ffb347);
+  --wc-glass:linear-gradient(150deg,#ffffff12,#ffffff05);
+  --wc-edge:#ffb3472b;--wc-sheen:inset 0 1px 0 #ffffff1f,0 12px 28px -18px #000;
+}
+html{background:#0b090e}body{background:transparent!important;font-variant-numeric:tabular-nums}
+body::before{content:""!important;display:block!important;position:fixed;inset:0;z-index:-1;pointer-events:none;animation:none!important;
+  background:radial-gradient(60% 34% at 8% 6%,#ff7a3d33,transparent 70%),radial-gradient(55% 34% at 100% 38%,#e04f672b,transparent 70%),radial-gradient(80% 34% at 45% 104%,#ffb34724,transparent 70%),linear-gradient(#14101a,#0b090e)!important}
+
+/* surfaces */
+.card,.mc,.wc,.hc,.tmr,.ib,.rulebox,.ann,.next,.stat,.empty,.rw div,.tri button,.modes button,.seg,.sq2,.tutb{
+  background-color:#19141fd9!important;background-image:var(--wc-glass)!important;border-color:var(--wc-edge)!important;box-shadow:var(--wc-sheen)!important}
+.panel{background-color:#19141f!important;border-color:var(--wc-edge)!important}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  .panel{background-color:#19141fe6!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+.card,.mc,.stat,.promo,.land,.modes button,.tri button{border-radius:20px!important}
+
+/* bars */
+.hd,.sub,.top,#nav{background:#14101af2!important;border-color:var(--wc-edge)!important;box-shadow:inset 0 1px 0 #ffffff1a!important}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  .hd,.sub,.top,#nav{background:#14101ab8!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+
+/* buttons, chips, tabs */
+.btn,.gbtn,.bbtn,.go2,.lv,#fabh,.cin button,.seg button[aria-pressed=true]{background:var(--wc-cta)!important;color:#1d0b06!important;border-radius:999px!important}
+.btn.alt,.rbtn{background:var(--wc-glass)!important;color:#fff!important;border-radius:999px!important;box-shadow:inset 0 0 0 1px var(--wc-edge)!important}
+.seg button:not([aria-pressed=true]){color:#b9aca8!important;border-radius:999px!important}
+.btn,.gbtn,.bbtn,.rbtn,.go2{transition:filter .15s,transform .15s}
+.btn:active,.gbtn:active,.bbtn:active,.rbtn:active,.go2:active,.seg button:active{filter:brightness(.9)}
+@media (hover:hover){.btn:hover,.gbtn:hover,.bbtn:hover,.go2:hover{filter:brightness(1.08)}.mc:hover,.tri button:hover,.modes button:hover{border-color:#ffb34766!important}}
+#nav button{color:#b9aca8!important}
+#nav button.on,#nav button.on svg{color:#ffb347!important;fill:#ffb347!important}
+#nav button[data-t=home] svg{background:var(--wc-cta)!important;color:#1d0b06!important;fill:#1d0b06!important;box-shadow:0 6px 18px #ff7a3d59!important}
+input,textarea,select{background-color:#14101a!important;border-color:var(--wc-edge)!important;color:#fff}
+input:focus,textarea:focus,select:focus{border-color:#ff7a3d!important}
+
+/* active cards: static sheen */
+.mc:not(.full){box-shadow:inset 0 1px 0 #ffb34766,0 14px 30px -20px #ff7a3d!important}
+.mc .mban.ph,.modes span{background-image:linear-gradient(160deg,#ff7a3d,#8a2f45 55%,#1b111d)}
+.land:not([style]),.promo:not([style]),.htile{background-image:linear-gradient(155deg,#b4532f,#5e2436 55%,#1b111d)!important}
+.tri .ic,.shd button{color:#ffb347!important}
+.msg.me{background:#8a3a2b!important;color:#fff}
+
+/* v2 depth layer: paint only. "html body" raises specificity over older !important rules. */
+:root{--bg:#09080c!important;
+  --wc-cta:linear-gradient(100deg,#d94868,#ff783c 55%,#ffb45e)!important;
+  --wc-face:linear-gradient(168deg,#ffffff17,#ffffff05 38%,#d948680d 70%,#ff783c14);
+  --wc-depth:inset 0 1px 0 #ffd2b03d,inset 0 -18px 30px -20px #000,inset 0 0 0 1px #ffffff05,0 18px 34px -18px #000,0 6px 26px -16px #ff783c66}
+html{background:#09080c!important}
+html body::before{background:radial-gradient(52% 26% at 4% 4%,#ff783c6b,transparent 72%),radial-gradient(56% 28% at 104% 24%,#d9486859,transparent 72%),radial-gradient(62% 26% at -6% 58%,#d9486833,transparent 72%),radial-gradient(46% 22% at 92% 66%,#ff783c33,transparent 72%),radial-gradient(90% 26% at 50% 104%,#ff783c7a,transparent 74%),#09080c!important}
+
+html body :is(.card,.mc,.wc,.hc,.tmr,.ib,.rulebox,.ann,.next,.stat,.empty,.panel,.tb,.rw div,.tri button,.modes button,.seg,.sq2,.tutb){
+  background-color:#140f18b8!important;background-image:var(--wc-face)!important;
+  border-color:#ffc49a73 #ff9a6a26 #ffffff0a #ff9a6a26!important;box-shadow:var(--wc-depth)!important}
+html body .panel{background-color:#140f18f2!important}
+html body :is(.hd,.sub,.top){background:linear-gradient(180deg,#ff783c24,#09080cc7)!important;border-color:#ffc49a1f #ffffff0a #ff9a6a40 #ffffff0a!important;box-shadow:inset 0 1px 0 #ffd2b02e,0 14px 28px -20px #000!important}
+html body #nav{background:linear-gradient(168deg,#ffffff1f,#140f18d1 40%,#d9486833)!important;border-style:solid!important;border-width:1px!important;border-color:#ffc49a80 #ff9a6a2e #ffffff0d #ff9a6a2e!important;box-shadow:inset 0 1px 0 #ffd2b042,0 -8px 34px -14px #ff783c73!important}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  html body :is(.hd,.sub,.top,#nav,.panel){-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}}
+
+/* primary CTAs and badges */
+html body :is(.btn:not(.alt),.cta,.go,.pbtn,.gbtn,.bbtn,.go2,.lv,#fabh,.cin button,.seg button[aria-pressed=true]){
+  background:var(--wc-cta)!important;color:#1b0906!important;font-weight:700;border-radius:999px!important;
+  box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 6px #8a1f3a59,0 8px 22px -6px #ff783c8c!important}
+html body :is(.go,.pbtn,.cta,.btn) *{color:inherit}
+html body :is(.btn:disabled,.go:disabled){box-shadow:none!important;filter:saturate(.45)}
+html body .g3>span{background:linear-gradient(180deg,#ffffff14,#ffffff05)!important;border-radius:12px!important;box-shadow:inset 0 1px 0 #ffd2b02b!important}
+html body .g3 b{color:#fff}html body .g3 small{color:#c4b3ad!important}
+html body :is(.mc,.land,.promo,.slide img){box-shadow:var(--wc-depth)!important}
+html body #nav button[data-t=home] svg{background:var(--wc-cta)!important;box-shadow:inset 0 1px 0 #ffffff80,0 0 24px #ff783ca6!important}

@@ -1,5 +1,5 @@
 // Service worker: shows push notifications even when the app/browser is closed
-const CACHE = 'scrim-shell-v6';
+const CACHE = 'wc-shell-v5';
 const PRECACHE = ['/manifest.json', '/icon-192.png', '/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(PRECACHE.map(p => c.add(p)))).then(() => self.skipWaiting())));
 // Only logged-out public reads get an offline copy. Anything with a login token (slots, room ID/pass) is never stored.

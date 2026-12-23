@@ -526,11 +526,6 @@ app.get('/api/match/:id', wrap(async (req, res) => {
 }));
 
 // Registered players of a match (team, position, in-game name and ID)
-app.get('/api/match/:id/proof', wrap(async (req, res) => {
-  const u = user(req), m = db.matches.find(x => x.id === req.params.id);
-  if (!m || m.status !== 'resulted' || !db.joins.some(j => j.matchId === m.id && j.uid === u.id)) fail('Proof is not available');
-  res.json({ image: await redis.get('proof:' + m.id) });
-}));
 app.get('/api/match/:id/joinings', wrap(async (req, res) => {
   const u = user(req), m = db.matches.find(x => x.id === req.params.id); if (!m) fail('Match not found', 404);
   const rows = db.joins.filter(j => j.matchId === m.id).sort((a, b) => (a.slot || 0) - (b.slot || 0) || (a.pos || 0) - (b.pos || 0))

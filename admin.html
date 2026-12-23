@@ -444,44 +444,4 @@ function routeFromHash(){const h=location.hash.replace(/^#\/?/,'').split('/'),p=
 window.addEventListener('popstate',()=>{routeFromHash();show()});
 routeFromHash();
 show();
-</script><style>#kpi{position:fixed;left:0;right:0;bottom:0;z-index:40;background:Canvas;color:CanvasText;border-top:1px solid #8886;display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;font-weight:700;font-size:13px}#kpi:empty{display:none}#kpi span{border:1px solid #8886;border-radius:8px;padding:6px 10px}.flagged{outline:2px solid #f59e0b}.rsplit{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.rsplit>#draftBox{flex:1 1 280px;position:sticky;top:0;max-height:45vh;overflow:auto;background:Canvas;color:CanvasText;z-index:2}.rsplit>.rt2{flex:2 1 320px;overflow-x:auto}</style>
-<script>
-let nextT=0;const K=document.createElement('div');K.id='kpi';document.body.prepend(K);
-async function kpi(){if(!T){K.textContent='';return}try{const[m,d]=await Promise.all([api('/matches'),api('/disputes')]);const u=m.filter(x=>['upcoming','ongoing'].includes(x.status)).reduce((n,x)=>n+new Set(x.players.filter(p=>p.status=='PENDING_VERIFY'&&p.utr).map(p=>p.uid)).size,0);const nx=m.filter(x=>x.status=='upcoming'&&x.time>Date.now()).sort((a,b)=>a.time-b.time)[0];nextT=nx?nx.time:0;K.innerHTML=`<span class="${u?'hot':''}">Pending UTRs: ${u}</span><span class="${d.some(x=>!x.status)?'hot':''}">Open disputes: ${d.filter(x=>!x.status).length}</span><span id="knx"></span>`;clock()}catch{}}
-function clock(){const e=$('#knx');if(!e)return;let s=Math.max(0,nextT-Date.now())/1000|0;e.textContent=nextT?`Next match: ${s/3600|0}h ${s/60%60|0}m ${s%60}s`:'No upcoming match'}
-setInterval(clock,1000);setInterval(kpi,30000);setTimeout(kpi,1500);
-function cloneM(id){const m=_m.find(x=>x.id==id);if(!m||!confirm('Clone for the next day?'))return;const d=new Date(m.time);d.setDate(d.getDate()+1);while(d<Date.now())d.setDate(d.getDate()+1);const b={...m,time:d.toISOString(),roomId:'',roomPass:''};['id','status','players','result','regDeadline'].forEach(k=>delete b[k]);run(async()=>{await api('/match',b);show();kpi()},'Match cloned')}
-function slotsWA(id){const m=_m.find(x=>x.id==id),T2=teamsOf(m);copyT(`*${m.title}* (${fT(m.time)})\n\n`+Array.from({length:m.slots},(_,i)=>{const t=T2.find(x=>x.slot==i+1);return `${i+1}. ${t?t.team||t.ign:'Open'}`}).join('\n'))}
-function annM(id){const body=prompt('Delay / room update to all players of this match:');if(body)run(async()=>{const r=await api(`/match/${id}/message`,{title:'Match update',body});toast('Sent to '+r.sent)})}
-const flags=()=>{try{return JSON.parse(localStorage.getItem('flags'))||[]}catch{return[]}};
-function flagU(id){let f=flags();f=f.includes(id)?f.filter(x=>x!=id):[...f,id];try{localStorage.setItem('flags',JSON.stringify(f))}catch{}show()}
-const api0=api;
-api=async function(p,b,m){const sel=$('#rej'),rej=sel&&b&&b.uid&&/reject/i.test(b.action||'');const why=rej?sel.value:'';const r=await api0.apply(this,arguments);if(why)await api0(p.replace(/\/[^/]+$/,'/message'),{uid:b.uid,title:'Payment rejected',body:why}).catch(()=>toast('Rejected, but reason not sent'));return r};
-const btn=(t,f)=>{const b=document.createElement('button');b.className='sm o';b.textContent=t;b.onclick=f;return b};
-new MutationObserver(()=>{
-document.querySelectorAll('button[onclick^="matchForm(\'"]:not([data-x])').forEach(e=>{e.dataset.x=1;const id=(/^matchForm\('([^']+)'\)$/.exec(e.getAttribute('onclick'))||[])[1];if(id)e.before(btn('Clone Match',()=>cloneM(id)),btn('Copy WhatsApp Slot List',()=>slotsWA(id)),btn('Announce',()=>annM(id)))});
-document.querySelectorAll('button[onclick^="uact(\'"]:not([data-x])').forEach(e=>{e.dataset.x=1;const x=/uact\('([^']+)','(ban|unban)'\)/.exec(e.getAttribute('onclick'));if(!x||!e.closest('tr'))return;const on=flags().includes(x[1]);if(on)e.closest('tr').classList.add('flagged');e.after(btn(on?'Unflag':'Flag',()=>flagU(x[1])))});
-const h=[...document.querySelectorAll('.modal h3')].find(e=>e.textContent.startsWith('Paid queue'));if(h&&!$('#rej'))h.insertAdjacentHTML('afterend','<label>Reject reason</label><select id="rej"><option>Blur screenshot</option><option>Wrong amount</option><option>Duplicate UTR</option></select>');
-const d=$('#draftBox'),t=$('#resT');if(d&&t&&!d.parentNode.classList.contains('rsplit')){const w=document.createElement('div'),r=document.createElement('div'),tb=t.closest('table')||t;w.className='rsplit';r.className='rt2';tb.before(w);r.append(tb);w.append(d,r)}
-}).observe(document.body,{childList:true,subtree:true});
-</script>
-<style>@keyframes fx-in{from{opacity:0;transform:translate3d(0,10px,0)}}
-@keyframes fx-up{from{opacity:0;transform:translate3d(0,100%,0)}}
-@keyframes fx-down{to{opacity:0;transform:translate3d(0,40%,0)}}
-@keyframes fx-gone{to{opacity:0}}
-@keyframes fx-pulse{50%{opacity:.35;transform:scale(.7)}}
-button,a.btn,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,opacity .12s}
-button:not(:disabled):active,a.btn:active,[role=button]:active{transform:scale(.97)!important}
-@media(hover:hover){button:not(:disabled):hover,a.btn:hover{opacity:.9}}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
-@media(max-width:1099px){aside{left:0!important;transform:translate3d(-105%,0,0);transition:transform .16s ease-out!important}aside.open{transform:none}}
-.ov{transition:opacity .16s}
-.modal:not([data-gone])>*{animation:fx-pop .16s ease-out}.modal[data-gone]{animation:fx-gone .16s forwards}@keyframes fx-pop{from{opacity:0;transform:translate3d(0,12px,0) scale(.97)}}
-.toast{animation:fx-in .18s ease-out}
-#kpi .hot::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#f59e0b;animation:fx-pulse 1.4s ease-in-out infinite}
-.fx-done{animation:fx-done .5s ease-out}@keyframes fx-done{30%{opacity:.35;transform:translate3d(6px,0,0)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style><script>new MutationObserver(l=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;l.forEach(r=>r.removedNodes.forEach(n=>{if(n.nodeType!=1||!n.matches('.modal')||n.dataset.gone)return;const c=n.cloneNode(true);c.dataset.gone=1;c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.style.pointerEvents='none';document.body.appendChild(c);setTimeout(()=>c.remove(),180)}))}).observe(document.body,{childList:true});
-let fxRow;document.addEventListener('click',e=>{const r=e.target.closest('tr,.modal .card>div');if(r)fxRow=r},true);
-const fxApi=api;api=async function(p,b,m){const r=await fxApi.apply(this,arguments);if(b&&/paid|payout|withdraw|deposit|dispute/.test(p)&&fxRow&&fxRow.isConnected){fxRow.classList.add('fx-done');await new Promise(k=>setTimeout(k,300))}return r};</script>
-<style id="one">:root,:root[data-theme],[data-theme=dark]{color-scheme:dark!important;--bg:#06060c!important;--s1:#141828!important;--s2:#1b2033!important;--s3:#242a42!important;--line:#1e3a5f!important;--tx:#f1f5f9!important;--mu:#9ca3af!important;--ac:#22d3ee!important;--g:#34d399!important;--r:#f87171!important;--gold:#fbbf24!important;--btn:#4f46e5!important;--gb:#15803d!important;--rb:#dc2626!important}body{background:#06060c!important;color:#f1f5f9}aside,[data-theme=dark] aside,header{background:#0d1020!important}#kpi{background:#0d1020!important;color:#f1f5f9!important}</style></body></html>
+</script></body></html>
