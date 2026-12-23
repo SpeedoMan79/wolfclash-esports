@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="color-scheme" content="light"><script>try{var t=localStorage.getItem("atheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FF Scrims Admin</title>
+<style>
+:root{--bg:#fff;--s1:#fff;--s2:#f5f6f8;--s3:#e9ecf1;--line:#e2e5ea;--tx:#1f2328;--mu:#667085;--ac:#2563eb;--g:#16a34a;--r:#dc2626;--gold:#b45309;--e:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--tx);display:block;min-height:100vh;font-size:14px}
+.mt{display:flex;position:fixed;top:0;left:0;right:0;background:var(--s1);border-bottom:1px solid var(--line);padding:10px 14px;z-index:20;align-items:center;gap:12px}
+.mt b{font-size:17px;font-weight:600;flex:1}
+.hb{width:40px;height:40px;padding:0;display:grid;place-items:center;background:var(--s2);color:var(--tx);border:1px solid var(--line)}
+.hb svg{width:22px;height:22px;stroke:var(--tx);stroke-width:2.2;stroke-linecap:round;fill:none}
+aside{position:fixed;left:-300px;top:0;height:100vh;width:260px;z-index:60;transition:left .2s ease;background:var(--s1);border-right:1px solid var(--line);padding:16px 10px 30px;overflow:auto}
+aside.open{left:0;box-shadow:4px 0 20px #0002}
+.ov{position:fixed;inset:0;background:#0006;z-index:55;opacity:0;pointer-events:none;transition:opacity .2s}.ov.on{opacity:1;pointer-events:auto}
+aside h2{font-size:16px;padding:6px 10px 14px;display:flex;align-items:center;position:relative;color:var(--tx)}
+.cx{position:absolute;right:0;top:2px;width:32px;height:32px;padding:0!important;background:var(--s2)!important;color:var(--tx)!important}
+.gl{font-size:11px;letter-spacing:.5px;color:var(--mu);margin:14px 12px 4px;text-transform:uppercase;font-weight:600}
+aside a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--tx);cursor:pointer;font-size:14px;margin-bottom:2px}
+aside a:hover{background:var(--s2)}aside a.on{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);font-weight:600}
+aside a b{margin-left:auto;background:var(--r);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.ni{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{padding:70px 16px 60px;max-width:1180px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}.top h1{font-size:22px;font-weight:600;flex:1}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px;overflow:auto}
+.card h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:14px}.kpi small{color:var(--mu);font-size:12px}.kpi b{display:block;font-size:24px;margin-top:4px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:130px}.row.st{align-items:stretch}
+label{font-size:12px;color:var(--mu);display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:9px 11px;border-radius:6px;border:1px solid color-mix(in srgb,var(--mu) 40%,transparent);background:var(--s1);color:var(--tx);font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+textarea{resize:vertical;min-height:70px}
+button{background:var(--btn,var(--ac));color:#fff;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;font-size:13px;font-weight:600}
+button:hover{opacity:.9}button.g{background:var(--gb,var(--g))}button.r{background:var(--rb,var(--r))}button.o{background:var(--s3);color:var(--tx)}button.sm{padding:6px 10px;font-size:12px}button:disabled{opacity:.4}
+table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mu);font-weight:600;text-align:left;font-size:12px;white-space:nowrap;background:var(--s2)}td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}tr:hover td{background:var(--s2)}
+.st{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;text-transform:capitalize}
+.approved,.paid,.upcoming,.resolved{background:#dcfce7;color:#166534}.pending,.open,.ongoing{background:#fef3c7;color:#92400e}.rejected,.failed,.closed,.banned{background:#fee2e2;color:#991b1b}.resulted{background:#dbeafe;color:#1e40af}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.tabs div{padding:7px 14px;border-radius:6px;background:var(--s2);border:1px solid var(--line);font-size:13px;cursor:pointer;color:var(--tx);text-transform:capitalize}.tabs div.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:70;padding:16px}.modal .box{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:20px;width:100%;max-width:640px;max-height:90vh;overflow:auto}
+.toast{position:fixed;top:16px;right:16px;background:var(--tx);color:#fff;padding:11px 16px;border-radius:6px;z-index:99;box-shadow:0 4px 14px #0003}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 0}.sw i{width:40px;height:22px;border-radius:99px;background:color-mix(in srgb,var(--mu) 40%,transparent);position:relative;transition:.15s;flex:none}.sw i:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--s1);transition:.15s}.sw.on i{background:var(--ac)}.sw.on i:after{left:21px}
+.msg{padding:9px 12px;border-radius:8px;margin-bottom:6px;max-width:80%;font-size:13px}.msg.user{background:var(--s3)}.msg.admin{background:var(--ac);color:#fff;margin-left:auto}
+.log{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between;gap:10px}.log small{color:var(--mu);white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mu);margin-bottom:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.ed{display:flex;gap:8px;margin-bottom:6px;align-items:center}.ed input{flex:1}
+.login{max-width:360px;margin:12vh auto;width:100%;padding:0 16px}.login h2{font-size:22px}
+.imf{display:flex;gap:8px;align-items:center}.imf img{width:44px;height:44px;object-fit:cover;border-radius:6px;background:var(--s2);flex:none}.imf>input{flex:1}
+label.up{cursor:pointer;background:var(--s3);padding:8px 12px;border-radius:6px;font-size:12px;margin:0;white-space:nowrap;color:var(--tx);display:inline-block}
+.seatT td{padding:7px 8px}.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px}.chk input{width:auto}
+
+/* live support inbox */
+.cl .cr{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}.cl .cr:hover{background:var(--s2)}.cl .cr.un{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.ca{width:40px;height:40px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.cr .cb{flex:1;min-width:0}.cr .cb b{display:block}.cr .cb small{display:block;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr .ct{text-align:right;flex:none}.cr .ct small{color:var(--mu);font-size:11px;display:block}.bd{display:inline-block;background:var(--g);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-top:4px}
+.cw{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:360px;background:var(--s1);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.chh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}.chh small{display:block;color:var(--mu);font-size:12px}
+.cm{flex:1;overflow-y:auto;padding:14px;background:var(--s2);display:flex;flex-direction:column;gap:6px}
+.cmsg{max-width:75%;padding:8px 12px 5px;border-radius:10px;font-size:14px;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px #0002}
+.cmsg small{display:block;text-align:right;font-size:10.5px;color:#667085;margin-top:2px}
+.cmsg.user{align-self:flex-start;background:var(--s1)}.cmsg.admin{align-self:flex-end;background:color-mix(in srgb,var(--g) 22%,var(--s1))}
+.cmsg .tk{color:#667085;letter-spacing:-2px;margin-left:3px}.cmsg .tk.r{color:var(--ac)}
+.cq{display:flex;gap:6px;padding:8px 12px 0;overflow-x:auto;border-top:1px solid var(--line)}.cq button{flex:none;background:var(--s2);color:var(--tx);border:1px solid var(--line);font-weight:500;font-size:12px;border-radius:99px}
+.cin{display:flex;gap:8px;padding:10px 12px}.cin input{flex:1}
+.cust-h{display:flex;flex-wrap:wrap;gap:10px}.cust-h .cp{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:110px}.cust-h input[type=color]{width:64px;height:38px;padding:2px;cursor:pointer}
+.pre{display:inline-flex;gap:0;border-radius:99px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin:0 8px 8px 0}.pre i{width:22px;height:26px;display:block}
+
+/* ===== polish: dark mode, desktop layout, motion ===== */
+html{color-scheme:light}
+html[data-theme=dark]{color-scheme:dark;--bg:#000;--s1:#0e0e0f;--s2:#18181a;--s3:#242427;--line:#2a2a2e;--tx:#ececf1;--mu:#9a9aa5;--ac:#6ea0ff;--g:#34d399;--r:#f87171;--gold:#fbbf24;--btn:#2563eb;--gb:#15803d;--rb:#dc2626}
+.approved,.paid,.upcoming,.resolved{background:color-mix(in srgb,var(--g) 15%,transparent)!important;color:var(--g)!important}
+.pending,.open,.ongoing{background:color-mix(in srgb,var(--gold) 16%,transparent)!important;color:var(--gold)!important}
+.rejected,.failed,.closed,.banned{background:color-mix(in srgb,var(--r) 14%,transparent)!important;color:var(--r)!important}
+.resulted{background:color-mix(in srgb,var(--ac) 15%,transparent)!important;color:var(--ac)!important}
+.bd{background:var(--gb,var(--g))}aside a b{background:var(--rb,var(--r))}.ca,.msg.admin{background:var(--btn,var(--ac))}
+.tb{width:40px;height:40px;padding:0;display:grid;place-items:center;background:var(--s2)!important;color:var(--tx)!important;border:1px solid var(--line)}
+.tb svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.toast{background:var(--tx);color:var(--bg);animation:tin .25s var(--e)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+.modal{animation:fadeIn .15s}.modal .box{animation:popIn .22s var(--e)}
+@keyframes fadeIn{from{opacity:0}}@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+tr:hover td{background:var(--s2)}
+button{transition:transform .12s,opacity .15s,filter .15s}button:active:not(:disabled){transform:scale(.97)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+aside a{transition:background .15s,color .15s}
+#pbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s;background:linear-gradient(90deg,transparent,var(--ac),transparent) -40% 0/40% 100% no-repeat;animation:pbar 1s linear infinite}
+#pbar.on{opacity:1}@keyframes pbar{to{background-position:140% 0}}
+main.busy{opacity:.6;transition:opacity .15s}
+@media(min-width:1100px){
+  aside{left:0!important;box-shadow:none!important;top:0;width:250px}.cx,.hb,.ov{display:none!important}
+  .mt{left:250px}main{margin:0 0 0 250px;max-width:none;padding:76px 28px 60px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+aside{background:#fff!important;opacity:1!important;z-index:1000!important;isolation:isolate;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none;visibility:hidden;transition:left .2s ease,visibility 0s linear .2s}
+html[data-theme=dark] aside{background:#0e0e0f!important}
+aside.open{visibility:visible;transition:left .2s ease,visibility 0s;box-shadow:6px 0 28px #0005}
+.ov{z-index:999!important;background:#000a}
+.mt{z-index:20}
+@media(min-width:1100px){aside{visibility:visible!important}}
+</style>
+</head><body>
+<div id="app" style="width:100%"></div>
+<script>
+const $=s=>document.querySelector(s);
+let T=null;try{T=localStorage.getItem('atk')}catch{}
+let page='dash',ST={},F={};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN');
+const fT=t=>t?new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
+const lt=t=>{const d=new Date(t-new Date().getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
+async function api(p,b,m){
+  const r=await fetch('/api/admin'+p,{method:m||(b?'POST':'GET'),headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){if(r.status==401||r.status==403){T=null;try{localStorage.removeItem('atk')}catch{}login()}throw new Error(j.error||'Error')}return j}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function modal(h,w){closeM();const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box" ${w?`style="max-width:${w}px"`:''}>${h}</div>`;d.addEventListener('mousedown',e=>{if(e.target==d)closeM()});document.body.appendChild(d)}
+function closeM(){document.querySelectorAll('.modal').forEach(x=>x.remove())}
+async function run(fn,ok){try{await fn();if(ok)toast(ok)}catch(e){toast(e.message)}}
+function csv(name,rows){const c=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download=name;a.click()}
+function copyT(t){try{navigator.clipboard.writeText(t);toast('Copied')}catch{toast(t)}}
+/* image upload */
+const imgF=(id,l,v)=>`<label>${l}</label><div class="imf"><img id="${id}_p" src="${esc(v||'')}" style="${v?'':'display:none'}"><input id="${id}" value="${esc(v||'')}" placeholder="Image URL or upload" oninput="pv('${id}')"><label class="up">⬆ Upload<input type="file" accept="image/*" hidden onchange="upImg(this,'${id}')"></label></div>`;
+function pv(id){const i=$('#'+id),p=$('#'+id+'_p');p.src=i.value;p.style.display=i.value?'':'none'}
+async function upImg(f,id){const file=f.files[0];if(!file)return;try{toast('Uploading…');const url=await uploadFile(file);$('#'+id).value=url;pv(id);toast('Uploaded ✓')}catch(e){toast(e.message)}f.value=''}
+function uploadFile(file,max=1280){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let d=c.toDataURL(file.type=='image/png'?'image/png':'image/jpeg',.82);if(d.length>800000)d=c.toDataURL('image/jpeg',.7);api('/upload',{data:d}).then(j=>ok(j.url)).catch(no)};im.onerror=()=>no(new Error('Could not read the image'));im.src=r.result};r.readAsDataURL(file)})}
+const banRow=(img='',link='')=>{const id='b'+Math.random().toString(36).slice(2,8);return `<div class="ed"><div class="imf" style="flex:1"><img id="${id}_p" src="${esc(img)}" style="${img?'':'display:none'}"><input class="bi" id="${id}" value="${esc(img)}" placeholder="Banner URL / upload" oninput="pv('${id}')"><label class="up">⬆ Upload<input type="file" accept="image/*" hidden onchange="upImg(this,'${id}')"></label></div><input class="bl" placeholder="Link (optional)" value="${esc(link)}"><button class="sm r" onclick="this.parentNode.remove()">✕</button></div>`};
+function addBan(){const d=document.createElement('div');d.innerHTML=banRow();document.getElementById('bans').appendChild(d.firstChild)}
+const seatLbl=(s,p,z)=>z>1?`Team ${s} · ${'ABCD'[p]}`:`Slot ${s}`;
+
+function login(){$('#app').innerHTML=`<div class="login"><div class="card"><h2 style="margin-bottom:6px">Admin Login</h2><p style="color:var(--mu);font-size:13px;margin-bottom:10px">Owner access only</p><label>Username</label><input id="u"><label>Password</label><input id="p" type="password" onkeydown="if(event.key=='Enter')doLogin()"><button style="width:100%;margin-top:14px;padding:12px" onclick="doLogin()">Login</button></div></div>`}
+async function doLogin(){try{const r=await api('/login',{username:$('#u').value,password:$('#p').value});T=r.token;try{localStorage.setItem('atk',T)}catch{}show()}catch(e){toast(e.message)}}
+
+/* in-panel alerts (match full etc.) */
+let seenAl=null;
+async function pollAlerts(){if(!T)return;try{const a=await api('/alerts');if(seenAl===null){seenAl=a[0]?a[0].id:'';return}const nw=[];for(const x of a){if(x.id===seenAl)break;nw.push(x)}if(a[0])seenAl=a[0].id;nw.reverse().forEach(x=>toast(x.title))}catch{}}
+setInterval(pollAlerts,30000);
+setInterval(async()=>{if(!T)return;try{const s=await api('/stats');if(s.openTickets>(ST.openTickets||0)&&page!='tickets')toast('💬 New support message');ST.openTickets=s.openTickets;const el=document.querySelector('aside a[data-p=tickets]');if(el){let b=el.querySelector('b');if(s.openTickets){if(!b){b=document.createElement('b');el.appendChild(b)}b.textContent=s.openTickets}else if(b)b.remove()}}catch{}},15000);
+const IP={sched:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',dash:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',matches:'<path d="M14 4l6 6-9 9-4-1-1-4zM5 19l3-3"/>',games:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.500 12.500h5M16 11.500h.01M18 14h.01"/>',users:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.500 3-5.500 6.500-5.500s6.500 2 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 7M18 15c2.200.6 3.500 2.300 3.500 5"/>',wd:'<path d="M12 20V6M6 12l6-6 6 6"/>',dep:'<path d="M12 4v14M6 12l6 6 6-6"/>',promo:'<path d="M3 12l9-9h8v8l-9 9zM15 7.500h.01"/>',tickets:'<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1z"/>',notice:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',logs:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',app:'<path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/>',out:'<path d="M12 3v9M6.300 6.300a8 8 0 1 0 11.400 0"/>'};
+const ic=k=>`<svg class="ni" viewBox="0 0 24 24">${IP[k]}</svg>`;
+const NAV=[['dash','dash','Dashboard'],['matches','matches','Matches'],['games','games','Games'],['sched','sched','Daily Schedule'],['users','users','Users'],['wd','wd','Withdrawals','pendingWithdraw'],['dep','dep','Deposits','pendingDeposits'],['promo','promo','Promo Codes'],['tickets','tickets','Live Support','openTickets'],['notice','notice','Notifications'],['custom','settings','Customize App'],['settings','settings','Settings'],['logs','logs','Activity Log']];
+const GRP={dash:'Overview',matches:'Tournaments',users:'People',wd:'Finance',tickets:'Engage',custom:'System'};
+function tgTest(){run(async()=>{await api('/telegram-test',{})},'Telegram alert sent ✓')}
+function toggleNav(f){const a=document.querySelector('aside'),o=document.querySelector('.ov');if(!a)return;const on=f===undefined?!a.classList.contains('open'):f;a.classList.toggle('open',on);o&&o.classList.toggle('on',on)}
+function shell(title,body,actions){
+  $('#app').innerHTML=`<div class="mt"><button class="hb" aria-label="Menu" onclick="toggleNav()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>${esc(title)}</b><button class="tb" aria-label="Dark / light mode" title="Dark / light mode" onclick="toggleTheme()"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div><div class="ov" onclick="toggleNav(false)"></div>
+  <div style="display:flex"><aside><h2>FF Scrims Admin<button class="o sm cx" onclick="toggleNav(false)">✕</button></h2>${NAV.map(n=>`${GRP[n[0]]?`<p class="gl">${GRP[n[0]]}</p>`:''}<a data-p="${n[0]}" class="${page==n[0]?'on':''}" onclick="page='${n[0]}';F={};show()">${ic(n[1])} ${n[2]}${n[3]&&ST[n[3]]?`<b>${ST[n[3]]}</b>`:''}</a>`).join('')}<a onclick="window.open('/','_blank')">${ic('app')} Open app</a><a onclick="try{localStorage.removeItem('atk')}catch{};location.reload()" style="color:var(--r)">${ic('out')} Logout</a><a onclick="payouts()">Payout log</a></aside>
+  <main><div class="top"><h1>${esc(title)}</h1>${actions||''}</div>${body}</main></div>`}
+
+async function show(){
+  clearInterval(window.CT);
+  const rk=page+(page=='tickets'&&F.chat?'/'+F.chat:'');
+  if(window._rk!==rk){const h='#/'+rk;if(location.hash!==h){try{window._rk===undefined?history.replaceState(null,'',location.pathname+h):history.pushState(null,'',location.pathname+h)}catch{}}window._rk=rk}
+  if(!T)return login();
+  busy(true);
+  try{ST=await api('/stats')}catch{busy(false);return}
+  try{await P[page]()}catch(e){toast(e.message)}
+  busy(false)}
+function busy(on){let b=document.getElementById('pbar');if(!b){b=document.createElement('div');b.id='pbar';document.body.appendChild(b)}b.classList.toggle('on',on);const m=document.querySelector('main');if(m)m.classList.toggle('busy',on)}
+function toggleTheme(){const d=document.documentElement,cur=d.dataset.theme||'light',n=cur=='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('atheme',n)}catch{}}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeM();toggleNav(false)}});
+
+const P={
+async dash(){
+  const [c,cfg]=await Promise.all([api('/chart'),api('/settings')]);const s=ST;
+  const mx=Math.max(1,...c.days.flatMap(d=>[d.dep,d.wd]));const W=560,H=190,bw=18,gap=(W-40)/7;
+  const bars=c.days.map((d,i)=>{const x=30+i*gap,h1=d.dep/mx*140,h2=d.wd/mx*140;return `<rect x="${x}" y="${160-h1}" width="${bw}" height="${h1}" rx="4" fill="#16a34a"><title>Deposit ${d.dep}</title></rect><rect x="${x+bw+3}" y="${160-h2}" width="${bw}" height="${h2}" rx="4" fill="#dc2626"><title>Withdraw ${d.wd}</title></rect><text x="${x+bw}" y="180" fill="#667085" font-size="11" text-anchor="middle">${d.day}</text><text x="${x+bw}" y="${150-Math.max(h1,h2)}" fill="#667085" font-size="10" text-anchor="middle">${d.users?'+'+d.users:''}</text>`}).join('');
+  const profit=s.depositTotal-s.withdrawTotal;
+  shell('Dashboard',`<div class="grid">
+  <div class="kpi"><small>Total users</small><b>${s.users}</b></div><div class="kpi"><small>Banned</small><b>${s.banned}</b></div><div class="kpi"><small>Matches</small><b>${s.matches}</b></div>
+  <div class="kpi"><small>Total deposits</small><b style="color:var(--g)">${rs(s.depositTotal)}</b></div><div class="kpi"><small>Paid out</small><b style="color:var(--r)">${rs(s.withdrawTotal)}</b></div><div class="kpi"><small>Net (dep − payout)</small><b>${rs(profit)}</b></div>
+  <div class="kpi"><small>Pending withdrawals</small><b style="color:var(--gold)">${s.pendingWithdraw}</b></div><div class="kpi"><small>Unread chats</small><b>${s.openTickets}</b></div><div class="kpi"><small>User wallets total (liability)</small><b>${rs(s.liabilities)}</b></div></div>
+  <div class="card"><h3>Last 7 days</h3><div class="legend"><span><i style="background:#16a34a"></i>Deposits</span><span><i style="background:#dc2626"></i>Withdrawals</span><span>new users</span></div>${c.days.every(d=>!d.dep&&!d.wd)?'<p style="color:var(--mu);font-size:13px;margin:6px 0">No deposits or withdrawals yet. Bars will appear once there is data.</p>':''}<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:760px"><line x1="20" y1="160" x2="${W}" y2="160" stroke="#d0d5dd"/>${bars}</svg></div>
+  <div class="row st"><div class="card"><h3>Quick actions</h3><div class="sw ${cfg.maintenance?'on':''}" id="mnt" onclick="toggleMaint()"><i></i><span>Maintenance mode</span></div><button class="o" onclick="bonusAll()">Give bonus to all users</button> <button class="o" onclick="page='notice';show()">Send notification</button></div>
+  <div class="card" style="flex:2"><h3>Recent activity</h3>${c.logs.map(l=>`<div class="log"><span>${esc(l.m)}</span><small>${fT(l.at)}</small></div>`).join('')||'<p style="color:var(--mu)">Nothing yet</p>'}</div></div>`)},
+
+async matches(){
+  const [m,g,bt]=await Promise.all([api('/matches'),api('/games'),api('/bots')]);window._m=m;window._g=g;window._bots=bt;
+  const f=F.s||'all';const L=m.filter(x=>f=='all'||x.status==f);
+  shell('Matches',`<div class="tabs">${['all','upcoming','ongoing','resulted','cancelled'].map(x=>`<div class="${f==x?'on':''}" onclick="F.s='${x}';show()">${x} (${x=='all'?m.length:m.filter(y=>y.status==x).length})</div>`).join('')}</div>
+  <div class="card"><table><tr><th style="width:28px"><input type="checkbox" onclick="selAll(this)" aria-label="Select all" style="width:auto"></th><th>Match</th><th>Game</th><th>Time</th><th>Fee</th><th>Prize</th><th>Players</th><th>Status</th><th>Room</th><th></th></tr>${L.map(x=>`<tr><td><input type="checkbox" class="mk" value="${x.id}" onchange="selCnt()" style="width:auto"></td><td><b>${esc(x.title)}</b>${x.isBot?' <span class="st ongoing">BOT</span>':''}<br>${x.isBot&&x.status=='upcoming'&&x.botShort?'<small style="color:var(--r)">needs more bots</small><br>':''}<small style="color:var(--mu)">#${x.id.slice(0,6)} • ${esc(x.type)} • ${esc(x.map)}</small></td><td>${esc((g.find(y=>y.id==x.gameId)||{}).name||'-')}</td><td>${fT(x.time)}</td><td>${rs(x.fee)}</td><td>${rs(x.prize)}${x.perKill?`<br><small>+${x.perKill}/kill</small>`:''}</td><td>${x.players.length}/${x.slots*(x.size||1)}</td><td><span class="st ${x.status}">${x.status}</span></td><td>${x.roomId?esc(x.roomId)+' / '+esc(x.roomPass):'-'}</td>
+  <td style="white-space:nowrap"><button class="sm o" onclick="callLink('${x.id}')">Call link</button> <button class="sm o" onclick="matchForm('${x.id}')">Edit</button> ${x.status=='upcoming'?`<button class="sm o" onclick="setSt('${x.id}','ongoing')">Start</button> `:''}${x.isBot&&x.status=='upcoming'?`<button class="sm o" onclick="fillB('${x.id}')">Fill bots</button> `:''}${x.status!='resulted'?`${x.isBot?(x.status=='ongoing'?`<button class="sm g" onclick="botRes('${x.id}',${(x.ongoingAt||0)+9e5})">BOT result</button> `:''):`<button class="sm g" onclick="resultUI('${x.id}')">Result</button> `}<button class="sm r" onclick="cancelM('${x.id}')">Cancel</button>`:''} <button class="sm o" onclick="viewM('${x.id}')">View</button> <button class="sm o" onclick="matchForm('${x.id}',1)" title="Duplicate">⧉</button> <button class="sm r" onclick="delM('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="10" style="color:var(--mu)">No matches</td></tr>'}</table></div>`,
+  `<button class="r" id="bd" style="display:none" onclick="delSel()">Delete selected (0)</button> <button class="g" onclick="matchForm()">＋ Create match</button>`)},
+
+async games(){
+  const g=await api('/games');window._g=g;
+  shell('Games',`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${g.map(x=>`<div class="card" style="padding:0"><div style="height:110px;background:${x.image?`url('${esc(x.image)}') center/cover`:'#e9ecf1'};border-radius:16px 16px 0 0"></div><div style="padding:12px"><b>${esc(x.name)}</b><div style="margin-top:10px;display:flex;gap:6px"><button class="sm o" onclick="gameForm('${x.id}')">Edit</button><button class="sm r" onclick="delGame('${x.id}')">Delete</button></div></div></div>`).join('')}</div>`,
+  `<button class="g" onclick="gameForm()">＋ Add game</button>`)},
+
+async bots(){
+  const b=await api('/bots');window._bots=b;
+  shell('Bots ('+b.length+')',`<div class="card"><p style="font-size:13px;color:var(--mu);line-height:1.6">Bots are demo players and are always shown with a <b>BOT</b> label in the app. They play only in matches you mark as <b>BOT match</b>. Real players never join those matches, no real money moves, and bots are not counted in the public landing numbers.</p></div>
+  <div class="card"><table><tr><th>Username</th><th>Joining name</th><th>Matches</th><th>Wins</th><th>Kills</th><th>Won (BOT only)</th><th>Status</th><th></th></tr>${b.map(x=>`<tr><td><b>${esc(x.username)}</b> <span class="st ongoing">BOT</span></td><td>${esc(x.ign)}</td><td>${x.matches}</td><td>${x.wins}</td><td>${x.kills}</td><td>${rs(x.earning)}</td><td><span class="st ${x.active?'approved':'banned'}">${x.active?'active':'off'}</span></td><td style="white-space:nowrap"><button class="sm o" onclick="botForm('${x.id}')">Edit</button> <button class="sm o" onclick="botTog('${x.id}')">${x.active?'Turn off':'Turn on'}</button> <button class="sm r" onclick="botDel('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="8" style="color:var(--mu)">No bots yet. Add some, then mark a match as BOT match.</td></tr>'}</table></div>`,
+  `<button class="o" onclick="botBulk()">＋ Add many</button> <button class="g" onclick="botForm()">＋ Add bot</button>`)},
+
+async users(){
+  const u=await api('/users');window._u=u;const q=(F.q||'').toLowerCase();
+  const L=u.filter(x=>x.username.includes(q)).sort((a,b)=>b.createdAt-a.createdAt);
+  shell('Users ('+u.length+')',`<div class="card"><input placeholder="Search username…" value="${esc(F.q||'')}" oninput="F.q=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{show().then(()=>{const i=document.querySelector('main input');i.focus();i.setSelectionRange(99,99)})},350)"></div>
+  <div class="card"><table><tr><th>User</th><th>Deposit</th><th>Win</th><th>Bonus</th><th>Matches</th><th>Kills</th><th>Joined</th><th></th></tr>${L.slice(0,200).map(x=>`<tr><td><b>${esc(x.username)}</b> ${x.banned?'<span class="st banned">banned</span>':''}</td><td>${x.dep}</td><td>${x.win}</td><td>${x.bonus}</td><td>${x.matches}</td><td>${x.kills}</td><td>${fT(x.createdAt)}</td><td style="white-space:nowrap"><button class="sm o" onclick="userDetail('${x.id}')">View</button> <button class="sm o" onclick="adj('${x.id}')">± Balance</button> <button class="sm o" onclick="notifyU('${x.id}')">🔔 Notify</button> <button class="sm ${x.banned?'g':'r'}" onclick="uact('${x.id}','${x.banned?'unban':'ban'}')">${x.banned?'Unban':'Ban'}</button></td></tr>`).join('')}</table></div>`,
+  `<button class="o" onclick="csv('users.csv',[['username','deposit','win','bonus','matches','kills']].concat(_u.map(x=>[x.username,x.dep,x.win,x.bonus,x.matches,x.kills])))">⬇ Export CSV</button>`)},
+
+async wd(){
+  const w=await api('/withdrawals');window._w=w;const f=F.s||'pending';const L=w.filter(x=>f=='all'||x.status==f);
+  shell('Withdrawals',`<div class="tabs">${['pending','approved','rejected','all'].map(x=>`<div class="${f==x?'on':''}" onclick="F.s='${x}';show()">${x} (${x=='all'?w.length:w.filter(y=>y.status==x).length})</div>`).join('')}</div>
+  <div class="card"><table><tr><th>ID</th><th>User</th><th>UPI</th><th>Amount</th><th>Fee</th><th>Pay</th><th>Time</th><th>Status</th><th></th></tr>${L.map(x=>`<tr><td>#${x.id}</td><td>${esc(x.username)}</td><td>${esc(x.upi)} <small style="color:var(--mu)">(${esc(x.method)})</small> <button class="sm o" onclick="copyT('${esc(x.upi)}')">⧉</button></td><td>${rs(x.amount)}</td><td>${rs(x.fee||0)}</td><td><b>${rs(x.payout??x.amount)}</b></td><td>${fT(x.at)}</td><td><span class="st ${x.status}">${x.status}</span></td><td>${x.status=='pending'?`<button class="sm g" onclick="wact('${x.id}','approve')">Mark paid</button> <button class="sm r" onclick="wact('${x.id}','reject')">Reject</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" style="color:var(--mu)">Nothing here</td></tr>'}</table></div>`,
+  `<button class="o" onclick="csv('withdrawals.csv',[['id','user','upi','amount','fee','status']].concat(_w.map(x=>[x.id,x.username,x.upi,x.amount,x.fee||0,x.status])))">⬇ Export CSV</button>`)},
+
+async dep(){
+  const d=await api('/deposits');const f=F.s||'all';const L=d.filter(x=>f=='all'||x.status==f);
+  shell('Deposits',`<div class="tabs">${['all','pending','approved','failed'].map(x=>`<div class="${f==x?'on':''}" onclick="F.s='${x}';show()">${x}</div>`).join('')}</div>
+  <div class="card"><table><tr><th>Order</th><th>User</th><th>Amount</th><th>Time</th><th>Status</th><th></th></tr>${L.map(x=>`<tr><td>${x.id}</td><td>${esc(x.username)}</td><td>${rs(x.amount)}</td><td>${fT(x.at)}</td><td><span class="st ${x.status}">${x.status}</span></td><td>${x.status!='approved'?`<button class="sm o" onclick="recheck('${x.id}')">Re-check gateway</button> <button class="sm g" onclick="manualDep('${x.id}')">Approve manually</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--mu)">Nothing here</td></tr>'}</table></div>`)},
+
+async sched(){
+  const [s,g]=await Promise.all([api('/schedules'),api('/games')]);window._sc=s;window._g=g;
+  const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  shell('Daily Schedule',`<div class="card"><h3>Daily auto matches</h3><p style="color:var(--mu);font-size:13px;margin:0 0 12px">Choose the time range and the gap. All matches are created automatically every day (IST). If a match is not full at start time it is cancelled and refunded. Matches nobody joined are removed silently.</p>
+  <div class="row"><div><label>Game</label><select id="sg">${g.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div><div><label>From</label><input id="sti" type="time" value="10:00"></div><div><label>To</label><input id="sti2" type="time" value="22:00"></div><div><label>Gap between matches</label><select id="sgap">${[[15,'15 minutes'],[30,'30 minutes'],[45,'45 minutes'],[60,'1 hour'],[90,'1.5 hours'],[120,'2 hours'],[180,'3 hours'],[0,'Only one match (From time)']].map(x=>`<option value="${x[0]}"${x[0]==60?' selected':''}>${x[1]}</option>`).join('')}</select></div></div>
+  <div class="row"><div><label>Type</label><select id="sty"><option>Solo</option><option>Duo</option><option>Squad</option></select></div><div><label>Slots</label><input id="ssl" type="number" value="20"></div><div><label>Entry fee</label><input id="sf" type="number" value="10"></div><div><label>Prize pool</label><input id="sp" type="number" value="100"></div><div><label>Per kill</label><input id="sk" type="number" value="0"></div></div>
+  <details style="margin:12px 0"><summary style="cursor:pointer;color:var(--ac)">More options</summary>
+  <div class="row" style="margin-top:10px"><div><label>Title (empty = game name + time)</label><input id="st" placeholder="LONE WOLF {time}"></div><div><label>Map</label><input id="sm" placeholder="Bermuda"></div><div><label>Registration closes (minutes before start, 0 = at start)</label><input id="sr" type="number" value="0"></div><div><label>Show room ID (minutes before start)</label><input id="srs" type="number" value="10"></div><div><label>Create matches this many hours ahead</label><input id="sa" type="number" value="24"></div><div><label>Title number start</label><input id="sn" type="number" value="1000"></div><div><label>Rank prizes (comma: 100,50,20)</label><input id="srp"></div><div><label>Image URL</label><input id="si"></div></div>
+  <div style="margin:12px 0"><label>Days (empty = every day)</label><div style="display:flex;gap:10px;flex-wrap:wrap">${D.map((d,i)=>`<label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" class="sd" value="${i}" style="width:auto"> ${d}</label>`).join('')}</div></div>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ssp" style="width:auto"> Split prize equally</label></details>
+  <input type="hidden" id="sid"><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="saveSched()">Save schedule</button><button class="o" onclick="show()">Clear form</button></div></div>
+  <div class="card"><table><tr><th>Game / Title</th><th>Time (IST)</th><th>Days</th><th>Fee / Prize</th><th>Status</th><th></th></tr>${s.map(x=>`<tr><td><b>${esc(x.title||((g.find(y=>y.id==x.gameId)||{}).name)||'Match')}</b><br><small style="color:var(--mu)">${esc(x.type)} • ${x.slots} slots</small></td><td>${x.time}${x.endTime&&x.gapMins?' – '+x.endTime+'<br><small style="color:var(--mu)">every '+x.gapMins+' min</small>':''}</td><td>${x.days&&x.days.length?x.days.map(d=>D[d]).join(', '):'Every day'}</td><td>₹${x.fee} / ₹${x.prize}</td><td><span class="st ${x.active?'upcoming':'closed'}">${x.active?'ON':'OFF'}</span></td><td style="white-space:nowrap"><button class="sm" onclick="editSched('${x.id}')">Edit</button> <button class="sm o" onclick="togSched('${x.id}')">${x.active?'Pause':'Resume'}</button> <button class="sm r" onclick="delSched('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--mu)">No schedules yet</td></tr>'}</table></div>`)},
+
+async promo(){
+  const p=await api('/promos');
+  shell('Promo Codes',`<div class="card"><h3>Create code</h3><div class="row"><div><label>Code</label><input id="pc" placeholder="WELCOME10" style="text-transform:uppercase"></div><div><label>Bonus coins</label><input id="pb" type="number"></div><div><label>Max uses (0 = unlimited)</label><input id="pm" type="number" value="0"></div><div><label>Expires</label><input id="pe" type="datetime-local"></div><button class="g" onclick="addPromo()">Create</button></div></div>
+  <div class="card"><table><tr><th>Code</th><th>Bonus</th><th>Used</th><th>Expires</th><th></th></tr>${p.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${x.bonus}</td><td>${x.used.length}${x.maxUses?' / '+x.maxUses:''}</td><td>${x.expires?fT(x.expires):'Never'}</td><td><button class="sm r" onclick="delPromo('${esc(x.code)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--mu)">No codes</td></tr>'}</table></div>`)},
+
+async tickets(){
+  if(F.chat)return chatThread(F.chat);
+  const L=await api('/chats');
+  shell('Live Support',`<div class="card" style="padding:0"><div class="cl">${L.map(x=>`<div class="cr ${x.unread?'un':''}" onclick="openChat('${x.id}')"><div class="ca">${esc((x.username||'?')[0]).toUpperCase()}</div><div class="cb"><b>${esc(x.username)}</b><small>${x.last.from=='admin'?'You: ':''}${esc(x.last.text)}</small></div><div class="ct"><small>${fT(x.at)}</small>${x.unread?`<span class="bd">${x.unread}</span>`:''}</div></div>`).join('')||'<p style="padding:16px;color:var(--mu)">No conversations yet. When a user sends a message from the app, it appears here.</p>'}</div></div>`);
+  window.CT=setInterval(()=>{if(page=='tickets'&&!F.chat)show();else clearInterval(window.CT)},10000)},
+
+async custom(){
+  const s=await api('/settings'),th=s.theme||{},f=s.features||{},im=s.images||{};
+  const D={hd:'#2B1D80',bg:'#190B0D',s1:'#2A1215',s2:'#3B1A1D',line:'#55282A',acc:'#6D4DF2',lime:'#FFD23F',gold:'#FBBF24'};
+  const sw=(id,on,l)=>`<div class="sw ${on?'on':''}" id="${id}" onclick="this.classList.toggle('on')"><i></i><span>${l}</span></div>`;
+  const cp=(k,l)=>`<div class="cp"><label style="margin:0">${l}</label><input type="color" id="t_${k}" value="${th[k]||D[k]}"></div>`;
+  const PRE=[['Arena violet (default)',D],['Ocean blue',{hd:'#0B4F82',bg:'#0A1730',s1:'#122649',s2:'#1B3566',line:'#25437A',acc:'#3B82F6',lime:'#FFD23F',gold:'#FBBF24'}],['Purple',{hd:'#4C1D95',bg:'#140B2E',s1:'#21134A',s2:'#2E1B66',line:'#43298A',acc:'#8B5CF6',lime:'#F59E0B',gold:'#FBBF24'}],['Green',{hd:'#065F46',bg:'#06190F',s1:'#0D2B1B',s2:'#14402A',line:'#1F5C3D',acc:'#10B981',lime:'#A3E635',gold:'#FBBF24'}],['Red',{hd:'#991B1B',bg:'#1A0A0A',s1:'#2B1111',s2:'#411919',line:'#6B2626',acc:'#EF4444',lime:'#FBBF24',gold:'#FDE68A'}],['Orange',{hd:'#9A3412',bg:'#190F07',s1:'#2A1A0D',s2:'#3F2813',line:'#6B4220',acc:'#F97316',lime:'#84CC16',gold:'#FCD34D'}],['Black',{hd:'#111827',bg:'#000000',s1:'#111111',s2:'#1C1C1C',line:'#2E2E2E',acc:'#3B82F6',lime:'#22C55E',gold:'#FBBF24'}]];
+  window._PRE=PRE;
+  const imgs=[['loginBg','Login background'],['addCash','Add cash banner'],['refer','Refer & earn image'],['promo','Promo code image'],['wallet','Wallet image'],['profile','Profile image'],['paid','Paid matches card'],['free','Free matches card']];
+  const faqRow=(q='',an='')=>`<div class="ed" style="align-items:flex-start"><input class="fq" placeholder="Question" value="${esc(q)}"><textarea class="fa" rows="2" placeholder="Answer" style="flex:2">${esc(an)}</textarea><button class="sm r" onclick="this.parentNode.remove()">✕</button></div>`;
+  window._faqRow=faqRow;
+  const lnRow=(l='',u='')=>`<div class="ed"><input class="ml" placeholder="Label (e.g. Join our community)" value="${esc(l)}"><input class="mu2" placeholder="https://..." value="${esc(u)}"><button class="sm r" onclick="this.parentNode.remove()">✕</button></div>`;
+  window._lnRow=lnRow;
+  shell('Customize App',`<div class="card"><h3>Colours & theme</h3>${sw('t_on',Object.keys(th).length>0,'Use custom colours (off = default Arena violet)')}
+  <p style="color:var(--mu);font-size:12px;margin:4px 0 10px">Quick presets:</p><div>${PRE.map((p,i)=>`<span class="pre" onclick="applyPre(${i})" title="${p[0]}">${['hd','bg','s1','acc','lime'].map(k=>`<i style="background:${p[1][k]}"></i>`).join('')}</span>`).join('')}</div>
+  <div class="cust-h">${cp('hd','Header')}${cp('bg','Background')}${cp('s1','Cards')}${cp('s2','Cards (light)')}${cp('line','Borders')}${cp('acc','Accent / buttons')}${cp('lime','Main button')}${cp('gold','Highlights')}</div></div>
+  <div class="card"><h3>Show / hide features in the app</h3>${[['addCash','Add cash'],['withdraw','Withdraw'],['daily','Daily reward'],['referral','Refer a friend'],['promo','Promo code'],['leaderboard','Leaderboard tab'],['rules','Rules'],['google','Sign in with Google']].map(x=>sw('f_'+x[0],f[x[0]]!==false,x[1])).join('')}</div>
+  <div class="card"><h3>Sign in with Google (free)</h3><label>Google Client ID</label><input id="c_gid" value="${esc(s.googleClientId||'')}" placeholder="1234567890-abc.apps.googleusercontent.com">
+  <p style="color:var(--mu);font-size:12px;margin-top:8px;line-height:1.6">1. Open Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID → <b>Web application</b>.<br>2. Authorized JavaScript origins: <b>${esc(location.origin)}</b><br>3. Authorized redirect URIs: <b>${esc(location.origin)}/api/google/redirect</b><br>4. Paste the Client ID above and save. (Or set it as the GOOGLE_CLIENT_ID environment variable on Render.)</p></div>
+  <div class="card"><h3>Live support chat</h3>${sw('c_chat',s.chatEnabled!==false,'Live chat enabled')}
+  <label>Support hours text (shown under the chat title)</label><input id="c_hours" value="${esc(s.chatHours||'')}">
+  <label>Auto-reply to first message (empty = default)</label><textarea id="c_auto" rows="2">${esc(s.chatAutoReply||'')}</textarea>
+  <label>Quick topic buttons for users (one per line)</label><textarea id="c_quick" rows="4">${esc((s.chatQuick||[]).join('\n'))}</textarea>
+  <label>Your saved replies for the admin chat (one per line)</label><textarea id="c_canned" rows="4">${esc((s.chatCanned||[]).join('\n'))}</textarea></div>
+  <div class="card"><h3>FAQ (shown in Help & Support)</h3><p style="color:var(--mu);font-size:12px;margin-bottom:8px">Leave empty to use the built-in FAQ.</p><div id="faqs">${(s.faqList||[]).map(x=>faqRow(x.q,x.a)).join('')}</div><button class="o sm" onclick="addFaq()">＋ Add question</button></div>
+  <div class="card"><h3>Extra menu links</h3><p style="color:var(--mu);font-size:12px;margin-bottom:8px">Appear in the app Menu (community, YouTube, website...). Max 8.</p><div id="mlinks">${(s.menuLinks||[]).map(x=>lnRow(x.label,x.url)).join('')}</div><button class="o sm" onclick="addRow('mlinks','<input class=ml placeholder=Label><input class=mu2 placeholder=https://...>')">＋ Add link</button></div>
+  <div class="card"><h3>App images</h3><div class="row">${imgs.map(x=>`<div>${imgF('im_'+x[0],x[1],im[x[0]])}</div>`).join('')}</div></div>
+  <p style="color:var(--mu);font-size:12px;margin-bottom:10px">App name, logo, banners, bonuses and money rules are in <b>Settings</b>.</p>
+  <button class="g" style="padding:12px 28px" onclick="saveCustom()">Save customisation</button>`)},
+
+
+async notice(){
+  const [n,st,an]=await Promise.all([api('/notices'),api('/stats'),api('/autonotifs')]);window._an=an;const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  shell('Notifications',`<div class="card"><h3>Send to all users</h3><p style="color:var(--mu);font-size:12px;margin-bottom:8px">${st.pushUsers} users have phone notifications turned on. Everyone else will see it in the app under Updates.</p><label>Title</label><input id="nt"><label>Message</label><textarea id="nb"></textarea>${imgF('ni','Image (optional)','')}<button class="g" style="margin-top:10px" onclick="sendN()">Send</button></div>
+  <div class="card"><h3>Auto notification</h3><p style="color:var(--mu);font-size:12px;margin:0 0 8px">Choose the time (IST), how often, and the message. It is sent to everyone automatically.</p>
+  <div class="row"><div><label>Time</label><input id="at" type="time" value="18:00"></div><div><label>How often</label><select id="af" onchange="document.getElementById('ad').style.display=this.value=='days'?'flex':'none'"><option value="daily">Every day</option><option value="once">Today only</option><option value="days">Selected days</option></select></div></div>
+  <div id="ad" style="display:none;gap:10px;flex-wrap:wrap;margin:8px 0">${D.map((d,i)=>`<label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" class="ad" value="${i}" style="width:auto"> ${d}</label>`).join('')}</div>
+  <label>Title</label><input id="atl"><label>Message</label><textarea id="ab"></textarea><input type="hidden" id="aid">
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="saveAN()">Save auto notification</button><button class="o" onclick="show()">Clear</button></div>
+  <table style="margin-top:12px"><tr><th>Message</th><th>When</th><th>Status</th><th></th></tr>${an.map(x=>`<tr><td><b>${esc(x.title)}</b><br><small style="color:var(--mu)">${esc(x.body)}</small></td><td>${x.time}<br><small style="color:var(--mu)">${x.freq=='daily'?'Every day':x.freq=='once'?'Today only':x.days.map(d=>D[d]).join(', ')}</small></td><td><span class="st ${x.active?'upcoming':'closed'}">${x.active?'ON':'OFF'}</span></td><td style="white-space:nowrap"><button class="sm" onclick="editAN('${x.id}')">Edit</button> <button class="sm o" onclick="togAN('${x.id}')">${x.active?'Pause':'Resume'}</button> <button class="sm r" onclick="delAN('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mu)">No auto notifications yet</td></tr>'}</table></div>
+  <div class="card"><h3>Sent</h3>${n.map(x=>`<div class="log"><span><b>${esc(x.title)}</b><br><small>${esc(x.body)}</small></span><span style="text-align:right"><small>${fT(x.at)}</small><br><button class="sm r" onclick="delN('${x.id}')">Delete</button></span></div>`).join('')||'<p style="color:var(--mu)">None</p>'}</div>`)},
+
+async settings(){
+  const s=await api('/settings');window.SS=s;
+  const tx=(k,l,t='text')=>`<div><label>${l}</label><input id="s_${k}" type="${t}" value="${esc(s[k])}"></div>`;
+  const ta=(k,l,r=4)=>`<label>${l}</label><textarea id="s_${k}" rows="${r}">${esc(s[k])}</textarea>`;
+  shell('Settings',`<div class="card"><h3>General</h3><div class="row">${tx('appName','App name')}<div>${imgF('s_logo','Logo',s.logo)}</div></div><div class="row">${tx('telegram','Telegram link')}${tx('whatsapp','WhatsApp link')}${tx('contact','Contact / support')}</div>${ta('announcement','Announcement (scrolling text)',2)}
+  <div style="margin:10px 0"><button class="o" onclick="tgTest()">Send test Telegram alert</button></div>
+  <div class="sw ${s.pushEnabled===false?'':'on'}" id="s_push" onclick="this.classList.toggle('on')"><i></i><span>Push notifications enabled (users can receive phone alerts)</span></div>
+  <div class="sw ${s.maintenance?'on':''}" id="s_mnt" onclick="this.classList.toggle('on')"><i></i><span>Maintenance mode (users blocked)</span></div>${ta('maintenanceMsg','Maintenance message',2)}</div>
+  <div class="card"><h3>Money rules</h3><div class="row">${tx('minDeposit','Min deposit','number')}${tx('maxDeposit','Max deposit','number')}${tx('minWithdraw','Min withdraw','number')}${tx('withdrawFee','Withdraw fee %','number')}${tx('maxWithdrawPerDay','Withdrawals / day','number')}</div></div>
+  <div class="card"><h3>Bonuses & referral</h3><div class="row">${tx('signupBonus','Friend register bonus','number')}${tx('referrerBonus','Referrer bonus','number')}${tx('referralMinEntry','Min entry fee for referral','number')}${tx('dailyReward','Daily reward','number')}</div></div>
+  <div class="card"><h3>Deposit bonus tiers</h3><div id="tiers">${s.depositBonus.map(t=>`<div class="ed"><input type="number" placeholder="Deposit ≥" value="${t.dep}"><input type="number" placeholder="Bonus" value="${t.bonus}"><button class="sm r" onclick="this.parentNode.remove()">✕</button></div>`).join('')}</div><button class="o sm" onclick="addRow('tiers','<input type=number placeholder=&quot;Deposit ≥&quot;><input type=number placeholder=Bonus>')">＋ Add tier</button></div>
+  <div class="card"><h3>Home slider banners (image + optional link)</h3><p style="color:var(--mu);font-size:12px;margin-bottom:8px">Recommended size 1200x600. The slider supports swipe and auto-slide. Images for games, matches and notifications are uploaded in their own forms.</p><div id="bans">${s.banners.map(t=>banRow(t.img,t.link)).join('')}</div><button class="o sm" onclick="addBan()">＋ Add banner</button></div>
+  <div class="card"><h3>Content pages</h3>${ta('rules','Match rules')}${ta('format','Match format')}${ta('refundPolicy','Refund / cancellation policy')}${ta('about','About us')}${ta('faq','FAQ')}${ta('terms','Terms & conditions')}${ta('privacy','Privacy policy')}</div>
+  <button class="g" style="padding:12px 28px" onclick="saveSet()">Save all settings</button>`)},
+
+async logs(){const c=await api('/chart');shell('Activity Log',`<div class="card">${c.logs.map(l=>`<div class="log"><span>${esc(l.m)}</span><small>${fT(l.at)}</small></div>`).join('')||'<p style="color:var(--mu)">No activity yet</p>'}</div>`)}
+};
+
+/* ---- actions ---- */
+function addRow(id,h){const d=document.createElement('div');d.className='ed';d.innerHTML=h.replace(/&quot;/g,'"')+'<button class="sm r" onclick="this.parentNode.remove()">✕</button>';document.getElementById(id).appendChild(d)}
+async function saveSet(){
+  const o={};['appName','logo','telegram','whatsapp','contact','announcement','maintenanceMsg','rules','format','refundPolicy','about','faq','terms','privacy','minDeposit','maxDeposit','minWithdraw','withdrawFee','maxWithdrawPerDay','signupBonus','referrerBonus','referralMinEntry','dailyReward'].forEach(k=>{o[k]=$('#s_'+k).value});
+  o.maintenance=$('#s_mnt').classList.contains('on');
+  o.depositBonus=[...document.querySelectorAll('#tiers .ed')].map(r=>{const i=r.querySelectorAll('input');return{dep:+i[0].value,bonus:+i[1].value}}).filter(x=>x.dep>0);
+  o.banners=[...document.querySelectorAll('#bans .ed')].map(r=>({img:r.querySelector('.bi').value.trim(),link:r.querySelector('.bl').value.trim()})).filter(x=>x.img);
+  o.pushEnabled=$('#s_push').classList.contains('on');
+  run(()=>api('/settings',o),'Settings saved ✓')}
+async function toggleMaint(){const s=await api('/settings');await run(()=>api('/settings',{maintenance:!s.maintenance}),!s.maintenance?'Maintenance ON':'Maintenance OFF');show()}
+function bonusAll(){modal(`<h3>Give bonus to ALL users</h3><label>Amount per user</label><input id="ba" type="number"><label>Note</label><input id="bn" value="Bonus from admin"><div style="margin-top:14px;display:flex;gap:8px"><button class="g" onclick="doBonusAll()">Send</button><button class="o" onclick="closeM()">Cancel</button></div>`,420)}
+async function doBonusAll(){run(async()=>{await api('/broadcast-bonus',{amount:$('#ba').value,note:$('#bn').value});closeM();show()},'Bonus sent ✓')}
+
+function botForm(id){const b=id?_bots.find(x=>x.id==id):{};modal(`<h3>${id?'Edit':'Add'} bot</h3><label>Username (shown in the app: 3-20 letters, numbers or _)</label><input id="bu" value="${esc(b.username||'')}"><label>Joining name (in-game name)</label><input id="bi" value="${esc(b.ign||'')}"><div style="margin-top:16px;display:flex;gap:8px"><button class="g" onclick="saveBot('${id||''}')">Save</button><button class="o" onclick="closeM()">Cancel</button></div>`)}
+function saveBot(id){run(async()=>{await api('/bot',{id:id||undefined,username:$('#bu').value,ign:$('#bi').value});closeM();show()},'Bot saved ✓')}
+function botBulk(){modal(`<h3>Add many bots</h3><p style="font-size:13px;color:var(--mu);margin:4px 0 8px">One bot per line: <b>username, joining name</b> (joining name is optional).</p><textarea id="bb" rows="10" placeholder="rahul_ff, RAHUL FF&#10;sniper_x, SNIPER X"></textarea><div style="margin-top:14px;display:flex;gap:8px"><button class="g" onclick="saveBulk()">Add</button><button class="o" onclick="closeM()">Cancel</button></div>`)}
+function saveBulk(){run(async()=>{const r=await api('/bots/bulk',{text:$('#bb').value});closeM();show();toast(r.added+' bot(s) added'+(r.skipped.length?'. Skipped: '+r.skipped.join(', '):''))})}
+function botTog(id){run(async()=>{await api('/bot/'+id+'/toggle',{});show()})}
+function botDel(id){if(confirm('Delete this bot?'))run(async()=>{await api('/bot/'+id,null,'DELETE');show()},'Deleted')}
+function fillB(id){run(async()=>{const r=await api('/match/'+id+'/bot-fill',{});toast(r.short?'Need more bots: '+r.filled+'/'+r.cap+' seated':'Match is full of bots ✓');show()})}
+function botRes(id,readyAt){const w=readyAt-Date.now();if(w>0&&!confirm('15 minutes are not over yet ('+Math.ceil(w/6e4)+' min left). Publish the BOT result now anyway?'))return;if(!confirm('Pick a random BOT winner and publish the result?'))return;run(async()=>{const r=await api('/match/'+id+'/bot-result',{force:w>0});show();toast('BOT winner: '+r.winner)})}
+function callLink(id){const l=prompt('Is match ka WhatsApp call link (khali = hatao)');if(l===null)return;run(async()=>{await api('/match/'+id+'/calllink',{link:l});toast('Call link saved')})}
+function matchForm(id,dup){
+  const m=id?_m.find(x=>x.id==id):{};const e=id&&!dup;
+  modal(`<h3>${e?'Edit':dup?'Duplicate':'Create'} match</h3><div class="row"><div><label>Game</label><select id="mg">${_g.map(x=>`<option value="${x.id}" ${m.gameId==x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div><label>Type</label><select id="my">${['Solo','Duo','Squad'].map(x=>`<option ${m.type==x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <label>Title</label><input id="mt" value="${esc(m.title||'')}">${imgF('mi','Match banner',m.image)}
+  <div class="row"><div><label>Start time</label><input id="mtm" type="datetime-local" value="${lt(m.time||Date.now()+36e5)}"></div><div><label>Map</label><input id="mm" value="${esc(m.map||'')}"></div><div><label>Slots (Solo: players • Duo/Squad: teams)</label><input id="ms" type="number" value="${m.slots||12}"></div></div>
+  <p style="font-size:12px;color:var(--mu);margin-top:4px">In Duo, 4 slots = 4 teams × (A, B) = 8 players. In Squad, each team has A, B, C, D.</p>
+  <div class="row"><div><label>Entry fee</label><input id="mf" type="number" value="${m.fee??''}"></div><div><label>Prize pool</label><input id="mp" type="number" value="${m.prize??''}"></div><div><label>Per kill</label><input id="mk" type="number" value="${m.perKill??0}"></div></div>
+  <label>Rank prizes (comma: Rank1,Rank2,Rank3…)</label><input id="mrp" placeholder="500,300,200" value="${(m.rankPrizes||[]).join(',')}"><label class="chk"><input type="checkbox" id="msp" ${m.splitPrize?'checked':''}> In Duo/Squad, split the rank prize equally among team members</label>
+  <div id="mbw" style="${m.isBot?'':'display:none'}"><p style="font-size:12px;color:var(--mu);margin:4px 0">Bots needed = slots × team size. Tick the bots to use, or tick none to use every active bot (${(window._bots||[]).filter(x=>x.active).length} active). At the start time the match goes Ongoing by itself; publish the BOT result from the Matches page 15 minutes later.</p><div style="max-height:150px;overflow:auto;border:1px solid var(--ln,#d0d5dd);border-radius:10px;padding:6px">${(window._bots||[]).map(x=>`<label class="chk" style="display:block;margin:2px 0"><input type="checkbox" class="mbb" value="${x.id}" ${(m.botIds||[]).includes(x.id)?'checked':''}> ${esc(x.username)} <small style="color:var(--mu)">(${esc(x.ign)})</small>${x.active?'':' <small>off</small>'}</label>`).join('')||'<small style="color:var(--mu)">No bots yet. Add bots on the Bots page first.</small>'}</div></div>
+  <div class="row"><div><label>Room ID</label><input id="mr" value="${esc(m.roomId||'')}"></div><div><label>Room password</label><input id="mpw" value="${esc(m.roomPass||'')}"></div></div>
+  <div style="margin-top:16px;display:flex;gap:8px"><button class="g" onclick="saveMatch(${e?`'${id}'`:'null'})">Save</button><button class="o" onclick="closeM()">Cancel</button></div>`)}
+async function saveMatch(id){const v=i=>$('#'+i).value;run(async()=>{const rr=await api('/match',{id,gameId:v('mg'),title:v('mt'),image:v('mi'),time:v('mtm')?new Date(v('mtm')).toISOString():'',prize:v('mp'),perKill:v('mk'),fee:v('mf'),type:v('my'),map:v('mm'),slots:v('ms'),roomId:v('mr'),roomPass:v('mpw'),rankPrizes:v('mrp').split(',').map(x=>x.trim()).filter(Boolean),splitPrize:$('#msp').checked,isBot:false,botIds:[...document.querySelectorAll('.mbb:checked')].map(x=>x.value)});closeM();show();if(rr&&rr.botShort)toast('Saved, but you need more bots to fill this match')},'Match saved ✓')}
+async function setSt(id,s){run(async()=>{await api(`/match/${id}/status`,{status:s});show()})}
+function selCnt(){const n=document.querySelectorAll('.mk:checked').length,b=document.getElementById('bd');if(b){b.style.display=n?'':'none';b.textContent='Delete selected ('+n+')'}}
+function selAll(c){document.querySelectorAll('.mk').forEach(x=>x.checked=c.checked);selCnt()}
+function delSel(){const ids=[...document.querySelectorAll('.mk:checked')].map(x=>x.value);if(!ids.length)return;if(confirm('Delete '+ids.length+' match(es)? Players in matches that have not finished are refunded automatically.'))run(async()=>{await api('/matches/delete',{ids});show()},'Deleted')}
+function delM(id){if(confirm('Delete this match? If players joined and it is not finished, they are refunded automatically.'))run(async()=>{await api('/match/'+id,null,'DELETE');show()},'Deleted')}
+function cancelM(id){if(confirm('Cancel this match and refund everyone?'))run(async()=>{await api(`/match/${id}/cancel`,{});show()},'Cancelled & refunded')}
+const reV=id=>{show().then(()=>viewM(id))};
+function viewM(id){const m=_m.find(x=>x.id==id),sz=m.size||1;let rows='';
+ for(let s=1;s<=m.slots;s++)for(let p=0;p<sz;p++){const q=m.players.find(z=>z.slot==s&&z.pos==p);rows+=`<tr><td>${seatLbl(s,p,sz)}</td>${q?`<td><b>${esc(q.ign)}</b>${q.bot?' <span class="st ongoing">BOT</span>':''}</td><td>@${esc(q.username)}</td><td style="white-space:nowrap">${m.status!='resulted'&&!q.bot?`<button class="sm o" onclick="msgP('${id}','${q.uid}')">Msg</button> <button class="sm o" onclick="mvP('${id}','${q.uid}',${s},${p})">Move</button> <button class="sm r" onclick="kickP('${id}','${q.uid}',${s},${p})">Kick</button>`:''}</td>`:'<td colspan="3" style="color:var(--mu)">— empty —</td>'}</tr>`}
+ const res=m.result&&m.result.length?`<div class="card"><h3>Result</h3><table><tr><th>Rank</th><th>IGN</th><th>User</th><th>Kills</th><th>Prize</th></tr>${m.result.map(r=>`<tr><td>#${r.rank||'-'}</td><td>${esc(r.ign||'')}</td><td>@${esc(r.username)}${r.bot?' (BOT)':''}</td><td>${r.kills}</td><td>${rs(r.prize)}</td></tr>`).join('')}</table></div>`:'';
+ modal(`<h3>${esc(m.title)} <span class="st ${m.status}">${m.status}</span> <small style="color:var(--mu)">${m.players.length}/${m.slots*sz} joined</small></h3>
+ ${m.status!='resulted'?`<div class="card" style="margin-top:12px"><h3>Room ID & Password</h3><div class="row"><div><label>Room ID</label><input id="vr" value="${esc(m.roomId||'')}"></div><div><label>Password</label><input id="vp" value="${esc(m.roomPass||'')}"></div></div><label class="chk"><input type="checkbox" id="vn" checked> Notify players</label><button class="g" style="margin-top:10px" onclick="saveRoom('${id}')">Update room</button></div>
+ <div class="card"><h3>Message to all players</h3><input id="vt" placeholder="Title" value="${esc(m.title)}"><textarea id="vm" placeholder="Write a message…" style="margin-top:6px"></textarea><button class="g" style="margin-top:8px" onclick="msgP('${id}')">Send to all</button></div>`:''}
+ ${res}<div class="card"><h3>Slots & players</h3><table class="seatT"><tr><th>Slot</th><th>In-game name</th><th>App username</th><th></th></tr>${rows}</table></div>
+ <div style="display:flex;gap:8px"><button class="o" onclick="copyT(_m.find(x=>x.id=='${id}').players.map(p=>seatLbl(p.slot,p.pos,${sz})+' - '+p.ign+' (@'+p.username+')').join('\\n'))">Copy list</button><button class="g" onclick="opsM('${id}')">Slots · Paid · Room · Points</button><button class="o" onclick="closeM()">Close</button></div>`,720)}
+const reO=id=>show().then(()=>opsM(id));
+function op(id,path,body,ask){if(ask&&!confirm(ask))return;run(async()=>{await api(`/match/${id}/${path}`,body);reO(id)},'Done ✓')}
+const teamsOf=m=>[...new Map(m.players.map(p=>[p.uid,p])).values()].sort((a,b)=>a.slot-b.slot);
+async function proofUp(id,uid,f){const b=f.files[0];if(!b)return;const h=await crypto.subtle.digest('SHA-256',await b.arrayBuffer());op(id,'paid',{uid,action:'proof',hash:[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')})}
+function copyMsg(id,res){const m=_m.find(x=>x.id==id),T=teamsOf(m),name=u=>(T.find(t=>t.uid==u)||{}).team||'?';
+  copyT(res?`🏆 *${m.title}* result\n`+(m.result||[]).filter(r=>!(m.dqTeams||[]).includes(r.uid)).map(r=>`#${r.rank||'-'} ${name(r.uid)} - ${r.kills} kills`).join('\n'):`📋 *${m.title}* (${fT(m.time)})\n`+T.map(t=>`Slot ${t.slot}: ${t.team||t.ign}`).join('\n'))}
+function saveScore(id){op(id,'score',{rows:[...document.querySelectorAll('tr[data-sc]')].map(r=>({uid:r.dataset.sc,rank:r.querySelector('.sr').value,kills:r.querySelector('.sk').value}))})}
+function auditM(){run(async()=>{const a=await api('/audit');modal(`<h3>Audit log</h3><table>${a.slice(0,100).map(r=>`<tr><td>${fT(r.at)}</td><td>${esc(r.actor)}</td><td>${esc(r.url.replace('/api/admin',''))} ${esc(JSON.stringify(r.info))} (${r.code})</td></tr>`).join('')}</table>`,720)})}
+function opsM(id){const m=_m.find(x=>x.id==id),T=teamsOf(m),live=['upcoming','ongoing'].includes(m.status),pend=T.filter(t=>t.status=='PENDING_VERIFY'),b=(label,fn,c='o')=>`<button class="sm ${c}" onclick="${fn}">${label}</button> `;
+  const slots=`<div class="card"><h3>Slots (waitlist: ${(m.waitlist||[]).length})</h3><table>${Array.from({length:m.slots},(_,i)=>{const n=i+1,t=T.find(x=>x.slot==n),L=(m.locked||[]).includes(n);return `<tr><td>${n}${L?' 🔒':''}</td><td>${t?esc(t.team||t.ign)+' <small>'+esc(t.status||'')+'</small>':'—'}</td><td>${b(L?'Unlock':'Lock',`op('${id}','slot',{action:'${L?'unlock':'lock'}',slot:${n}})`)}${b('Swap',`op('${id}','slot',{action:'swap',slot:${n},slot2:prompt('Swap with slot?')})`)}${t?b('No-show',`op('${id}','slot',{action:'noshow',slot:${n}},'Kick this team?')`,'r')+b((m.dqTeams||[]).includes(t.uid)?'Undo DQ':'DQ',`op('${id}','dq',{uid:'${t.uid}'},'Change DQ?')`,'r')+b('Ban',`uact('${t.uid}','ban')`,'r')+b('Unban',`uact('${t.uid}','unban')`):b('Promote',`op('${id}','slot',{action:'promote',slot:${n}})`)}</td></tr>`}).join('')}</table></div>`;
+  const paid=+m.fee>0?`<div class="card"><h3>Paid queue (${pend.length}), ${rs(m.fee*4)} per team</h3><p>Approve se pehle apne bank/UPI app mein paisa check karein.</p>${pend.map(t=>`<div style="margin-bottom:10px"><b>${esc(t.team)}</b> · UTR ${esc(t.utr||'-')} · ${fT(t.utrAt)} · ${t.utr?'':'hold till '+fT(t.holdUntil)}<br>Image ${t.imgHash?t.imgHash.slice(0,10):'-'} ${t.dupUtr?'⚠️ DUPLICATE UTR ':''}${t.dupImg?'⚠️ REUSED IMAGE':''}<br><input type="file" accept="image/*" onchange="proofUp('${id}','${t.uid}',this)">${b('Approve',`op('${id}','paid',{uid:'${t.uid}',action:'approve',force:${!!(t.dupUtr||t.dupImg)}},'${t.dupUtr||t.dupImg?'DUPLICATE flag hai. Phir bhi approve?':'Paisa mil gaya?'}')`,'g')}${b('Reject',`op('${id}','paid',{uid:'${t.uid}',action:'reject'},'Reject and release slot?')`,'r')}${b('Extend 12m',`op('${id}','paid',{uid:'${t.uid}',action:'extend'})`)}</div>`).join('')||'No pending entries'}</div>`:'';
+  const room=live?`<div class="card"><h3>Room & match</h3><input id="or" placeholder="Room ID" value="${esc(m.roomId||'')}"><input id="opw" placeholder="Password" value="${esc(m.roomPass||'')}"><label>Reveal (minutes before start)</label><input id="ow" type="number" value="${m.roomShowMins||10}">${b('Save room',`op('${id}','room',{roomId:$('#or').value,roomPass:$('#opw').value,roomShowMins:$('#ow').value})`,'g')}${b(m.status=='ongoing'?'Set upcoming':'Set ongoing',`op('${id}','status',{status:'${m.status=='ongoing'?'upcoming':'ongoing'}'})`)}<label>Reschedule</label><input id="ot" type="datetime-local" value="${lt(m.time)}">${b('Reschedule',`op('${id}','reschedule',{time:new Date($('#ot').value).toISOString()},'Reschedule?')`)}${b('Cancel match',`cancelM('${id}')`,'r')}</div>`:'';
+  const pts=m.status=='resulted'?`<div class="card"><h3>Edit points</h3><table><tr><th>Team</th><th>Place</th><th>Kills</th></tr>${(m.result||[]).map(r=>`<tr data-sc="${r.uid}"><td>${esc((T.find(t=>t.uid==r.uid)||{}).team||r.ign)}</td><td><input class="sr" type="number" value="${r.rank}"></td><td><input class="sk" type="number" value="${r.kills}"></td></tr>`).join('')}</table>${b('Save scores',`saveScore('${id}')`,'g')}${b('Tie-break override',`run(async()=>{const team=prompt('Team name');if(team)await api('/tiebreak',{team,order:prompt('Priority (1 = upar, 0 = hatao)')})},'Done')`)}</div>`:'';
+  modal(`<h3>${esc(m.title)}</h3>${slots}${paid}${room}${pts}${b('Copy slot list',`copyMsg('${id}')`)}${b('Copy result',`copyMsg('${id}',1)`)}${b('Audit log','auditM()')}${b('Close','closeM()')}`,720)}
+function saveRoom(id){run(async()=>{await api(`/match/${id}/room`,{roomId:$('#vr').value,roomPass:$('#vp').value,notify:$('#vn').checked});reV(id)},'Room updated ✓')}
+function msgP(id,uid){const b=uid?prompt('Message for this player:'):$('#vm').value;if(!b)return toast('Enter a message');run(async()=>{const r=await api(`/match/${id}/message`,{uid,title:uid?'Message from admin':$('#vt').value,body:b});toast('Sent to '+r.sent+' player(s) ✓')})}
+function mvP(id,uid,fs,fp){const v=prompt('New slot? Solo: 5  •  Duo/Squad: 3-B');const q=v&&v.trim().match(/^(\d+)\s*-?\s*([A-Da-d])?$/);if(!q)return;run(async()=>{await api(`/match/${id}/move`,{uid,fromSlot:fs,fromPos:fp,slot:+q[1],pos:q[2]?'ABCD'.indexOf(q[2].toUpperCase()):0});reV(id)},'Moved ✓')}
+function kickP(id,uid,s,p){if(confirm('Remove the player from this seat and refund this seat’s fee?'))run(async()=>{await api(`/match/${id}/kick`,{uid,slot:s,pos:p});reV(id)},'Removed & refunded')}
+function resultUI(id){const m=_m.find(x=>x.id==id),sz=m.size||1,g={};
+  m.players.slice().sort((a,b)=>a.slot-b.slot||a.pos-b.pos).forEach(p=>{const o=g[p.uid]=g[p.uid]||{...p,n:0,igns:[],pl:[]};o.n++;o.igns.push(p.ign);o.pl.push(p.pos)});
+  const ps=Object.values(g).sort((a,b)=>a.slot-b.slot||a.pos-b.pos);window._rm=m; // ek user ki kai seats = result me ek hi row (prize seats ke hisab se)
+  modal(`<h3>Result — ${esc(m.title)}</h3><p style="color:var(--mu);font-size:13px;margin:4px 0 12px">Enter the rank and the rank prize fills in automatically${(m.rankPrizes||[]).length?'':' (no rank prize table is set, enter it manually)'}. The kill prize of ₹${m.perKill}/kill is added automatically.${sz>1?' Enter the team’s rank for one member and the rest will sync.':''}</p><p>Result screenshot (saves a DRAFT only): <input type="file" accept="image/png,image/jpeg,image/webp" onchange="resProof('${m.id}',this)"> <button class="o sm" onclick="loadDraft('${m.id}')">Load draft</button></p><div id="draftBox"></div><div style="overflow:auto"><table id="resT"><tr><th>Slot</th><th>Player</th><th>Rank</th><th>Kills</th><th>Rank prize ₹</th><th>Total</th></tr>${ps.map(p=>`<tr data-s="${p.slot}" data-u="${p.uid}" data-n="${p.n}"><td>${p.n>1&&sz>1?`Team ${p.slot} · ${p.pl.map(x=>'ABCD'[x]).join('+')}`:seatLbl(p.slot,p.pos,sz)}</td><td><b>${esc(p.igns.join(' + '))}</b><br><small style="color:var(--mu)">@${esc(p.username)}</small></td><td><input class="rr" type="number" min="0" style="width:64px" oninput="rRank(this)"></td><td><input class="rk" type="number" min="0" value="0" style="width:64px" oninput="rTot(this)"></td><td><input class="rp" type="number" min="0" value="0" style="width:84px" oninput="this.dataset.man=1;rTot(this)"></td><td class="rt">₹0</td></tr>`).join('')||'<tr><td colspan="6">No players</td></tr>'}</table></div><div style="margin-top:14px;display:flex;gap:8px"><button class="g" onclick="subRes('${id}')">Submit & credit winnings</button><button class="o" onclick="closeM()">Cancel</button></div>`,820)}
+function rTot(el){const tr=el.closest('tr'),m=window._rm;tr.querySelector('.rt').textContent=rs((+tr.querySelector('.rp').value||0)+(+tr.querySelector('.rk').value||0)*(m.perKill||0))}
+function rRank(el){const m=window._rm,sz=m.size||1,tr=el.closest('tr'),rk=+el.value||0;document.querySelectorAll('#resT tr[data-s]').forEach(r=>{if(r!=tr&&!(sz>1&&r.dataset.s==tr.dataset.s))return;const ri=r.querySelector('.rr'),rp=r.querySelector('.rp');ri.value=rk||'';if(!rp.dataset.man){const b=(m.rankPrizes||[])[rk-1]||0;rp.value=Math.round((m.splitPrize?b/sz:b)*(+r.dataset.n||1)*100)/100}rTot(ri)})}
+function subRes(id){const results=[...document.querySelectorAll('#resT tr[data-u]')].map(r=>({uid:r.dataset.u,rank:r.querySelector('.rr').value||0,kills:r.querySelector('.rk').value||0,prize:r.querySelector('.rp').value||0}));if(!confirm('Credit the winnings? This cannot be undone.'))return;run(async()=>{await api(`/match/${id}/result`,{results});closeM();show()},'Result published ✓')}
+
+function gameForm(id){const g=id?_g.find(x=>x.id==id):{};modal(`<h3>${id?'Edit':'Add'} game</h3><label>Name</label><input id="gn" value="${esc(g.name||'')}">${imgF('gi','Game image',g.image)}<div style="margin-top:14px;display:flex;gap:8px"><button class="g" onclick="saveGame(${id?`'${id}'`:'null'})">Save</button><button class="o" onclick="closeM()">Cancel</button></div>`,420)}
+function saveGame(id){run(async()=>{await api('/game',{id,name:$('#gn').value,image:$('#gi').value});closeM();show()},'Saved ✓')}
+function delGame(id){if(confirm('Delete game?'))run(async()=>{await api('/game/'+id,null,'DELETE');show()})}
+
+async function userDetail(id){
+  const d=await api(`/user/${id}/detail`);window._tx=d.txns;window._txu=d.username;
+  modal(`<h3>${esc(d.username)} ${d.banned?'<span class="st banned">banned</span>':''}</h3><div class="grid" style="margin-top:12px"><div class="kpi"><small>Deposit</small><b>${d.dep}</b></div><div class="kpi"><small>Winning</small><b>${d.win}</b></div><div class="kpi"><small>Bonus</small><b>${d.bonus}</b></div><div class="kpi"><small>Matches / Kills</small><b>${d.matches} / ${d.kills}</b></div><div class="kpi"><small>Earning</small><b>${d.earning}</b></div><div class="kpi"><small>Push devices</small><b>${d.push||0}</b></div></div>
+  <p style="font-size:13px;color:var(--mu)">Referred by: <b style="color:var(--tx)">${esc(d.referredBy||'-')}</b> • Referrals (${d.referrals.length}): ${d.referrals.map(esc).join(', ')||'-'}</p>
+  <div style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="o" onclick="adj('${id}')">± Balance</button><button class="o" onclick="resetPw('${id}')">Reset password</button><button class="${d.banned?'g':'r'}" onclick="uact('${id}','${d.banned?'unban':'ban'}');closeM()">${d.banned?'Unban':'Ban'}</button></div>
+  <h3 style="margin-top:14px;display:flex;align-items:center;gap:10px">Transaction history (${d.txns.length})<button class="o sm" onclick="txCsv()">Download CSV</button></h3>
+  <div style="max-height:320px;overflow:auto"><table><tr><th>Date</th><th>Note</th><th>Amount</th><th>Wallet</th><th>Balance</th></tr>${d.txns.map(t=>`<tr><td>${fT(t.at)}</td><td>${esc(t.note)}</td><td style="color:${t.type=='debit'?'var(--r)':'var(--g)'}">${t.type=='debit'?'−':'+'}${t.amt}</td><td>${t.wallet}</td><td>${t.bal==null?'':t.bal}</td></tr>`).join('')||'<tr><td>None</td></tr>'}</table></div>
+  <button class="o" style="margin-top:14px" onclick="closeM()">Close</button>`,760)}
+function txCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Date','Type','Wallet','Amount','Balance','Note']].concat((window._tx||[]).map(t=>[new Date(t.at).toISOString(),t.type,t.wallet,t.amt,t.bal,t.note]));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='transactions-'+(window._txu||'user')+'.csv';document.body.appendChild(a);a.click();a.remove()}
+function adj(id){modal(`<h3>Adjust balance</h3><label>Wallet</label><select id="aw"><option value="dep">Deposit</option><option value="win">Winning</option><option value="bonus">Bonus</option></select><label>Action</label><select id="aa"><option value="add">Add (credit)</option><option value="deduct">Deduct (debit)</option></select><label>Amount</label><input id="am" type="number"><div style="margin-top:14px;display:flex;gap:8px"><button class="g" onclick="doAdj('${id}')">Apply</button><button class="o" onclick="closeM()">Cancel</button></div>`,400)}
+function notifyU(id){modal(`<h3>Send notification</h3><label>Title</label><input id="nut"><label>Message</label><textarea id="nub"></textarea><div style="margin-top:14px;display:flex;gap:8px"><button class="g" onclick="doNotifyU('${id}')">Send</button><button class="o" onclick="closeM()">Cancel</button></div>`,400)}
+function doNotifyU(id){run(async()=>{const r=await api('/user/'+id+'/notify',{title:$('#nut').value,body:$('#nub').value});closeM();toast(r.devices?'Sent ✓ (also delivered to the phone)':'Saved ✓ (the user has phone notifications off; it will show in the app)')})}
+function doAdj(id){run(async()=>{await api('/user/'+id,{action:$('#aa').value,wallet:$('#aw').value,amount:$('#am').value,reason:prompt('Reason for this adjustment (required, saved in ledger)')||''});closeM();show()},'Balance updated ✓')}
+function uact(id,a){run(async()=>{await api('/user/'+id,{action:a});show()},a+' done')}
+function resetPw(id){const p=prompt('New password (min 6 chars)');if(p)run(()=>api(`/user/${id}/password`,{password:p}),'Password reset ✓')}
+async function resProof(id,f){const b=f.files[0];if(!b)return;run(async()=>{
+  if(!/^image\/(png|jpeg|webp)$/.test(b.type)||b.size>8e6)throw new Error('PNG/JPG/WEBP under 8 MB only');
+  const i=await createImageBitmap(b),k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  await api(`/match/${id}/proof`,{data:c.toDataURL('image/jpeg',.8)});await loadDraft(id)},'Draft saved (not published)')}
+async function loadDraft(id){const r=await api(`/match/${id}/proof`),d=r.draft,box=$('#draftBox');if(!d){box.textContent='No draft yet';return}
+  box.innerHTML=`<p><b>DRAFT</b> ${d.low?'⚠️ LOW CONFIDENCE: check every row against the screenshot':'Verify before publishing'}</p>`;
+  const img=new Image();img.src=r.image;img.style.maxWidth='100%';box.appendChild(img);
+  d.rows.forEach(x=>{const tr=[...document.querySelectorAll('#resT tr[data-u]')].find(t=>t.dataset.u==x.uid);if(!tr)return;const rk=tr.querySelector('.rr'),kl=tr.querySelector('.rk');kl.value=x.kills;rk.value=x.rank||'';rRank(rk);if(x.low)tr.style.outline='2px solid orange'})}
+async function payouts(){run(async()=>{const L=await api('/payouts');modal(`<h3>Winner payout log</h3><div style="overflow:auto"><table><tr><th>Winner</th><th>Match</th><th>Amount</th><th>UTR/ref</th><th>Status</th><th></th></tr>${L.map(p=>`<tr><td>${esc(p.winner)}</td><td>${esc(p.match)}${p.type=='refund'?`<br><b>REFUND</b> · verify paid UTR ${esc(p.payUtr)}`:''}</td><td>₹${+p.amount}</td><td>${esc(p.ref||'-')}</td><td>${esc(p.status)}</td><td>${p.status=='PAID'?'':`<button class="sm" onclick="payAct('${p.id}','PAID')">Paid</button> <button class="o sm" onclick="payAct('${p.id}','FAILED')">Failed</button>`}</td></tr>`).join('')}</table></div>`)})}
+function payAct(id,status){const utr=status=='PAID'?prompt('UTR / reference'):'';if(utr===null)return;run(async()=>{await api('/payout/'+id,{status,utr});payouts()},'Saved')}
+function wact(id,a){if(confirm(a=='approve'?'Have you paid via UPI? Mark as paid?':'Reject and refund the money to the user?'))run(async()=>{await api('/withdrawal/'+id,{action:a});show()},'Done ✓')}
+function recheck(id){run(async()=>{const r=await api(`/deposit/${id}/recheck`,{});toast('Gateway status: '+r.status);show()})}
+function manualDep(id){if(confirm('Confirmed in the payment gateway? Approve manually?'))run(async()=>{await api(`/deposit/${id}/approve`,{});show()},'Approved ✓')}
+function saveSched(){run(async()=>{const r=await api('/schedule',{id:$('#sid').value||undefined,gameId:$('#sg').value,title:$('#st').value,time:$('#sti').value,endTime:+$('#sgap').value?$('#sti2').value:'',gapMins:$('#sgap').value,type:$('#sty').value,map:$('#sm').value,slots:$('#ssl').value,fee:$('#sf').value,prize:$('#sp').value,perKill:$('#sk').value,regMins:$('#sr').value,roomShowMins:$('#srs').value,aheadHours:$('#sa').value,startNo:$('#sn').value,rankPrizes:$('#srp').value.split(',').map(x=>x.trim()).filter(Boolean),image:$('#si').value,splitPrize:$('#ssp').checked,days:[...document.querySelectorAll('.sd:checked')].map(x=>+x.value)});toast(r.created?r.created+' match(es) created ✓':'Schedule saved ✓');show()})}
+function editSched(id){const x=_sc.find(y=>y.id==id);if(!x)return;const set=(i,v)=>{$('#'+i).value=v==null?'':v};set('sid',x.id);set('sg',x.gameId);set('st',x.title);set('sti',x.time);set('sti2',x.endTime||x.time);set('sgap',x.endTime&&x.gapMins?x.gapMins:0);set('sty',x.type);set('sm',x.map);set('ssl',x.slots);set('sf',x.fee);set('sp',x.prize);set('sk',x.perKill);set('sr',x.regMins);set('srs',x.roomShowMins);set('sa',x.aheadHours);set('sn',x.startNo);set('srp',(x.rankPrizes||[]).join(','));set('si',x.image);$('#ssp').checked=!!x.splitPrize;document.querySelectorAll('.sd').forEach(c=>c.checked=(x.days||[]).includes(+c.value));scrollTo({top:0,behavior:'smooth'});toast('Edit mode — change the fields and press Save')}
+function saveAN(){run(async()=>{await api('/autonotif',{id:$('#aid').value||undefined,time:$('#at').value,freq:$('#af').value,days:[...document.querySelectorAll('.ad:checked')].map(x=>+x.value),title:$('#atl').value,body:$('#ab').value});toast('Saved ✓');show()})}
+function editAN(id){const x=_an.find(y=>y.id==id);if(!x)return;$('#aid').value=x.id;$('#at').value=x.time;$('#af').value=x.freq;$('#af').onchange();$('#atl').value=x.title;$('#ab').value=x.body;document.querySelectorAll('.ad').forEach(c=>c.checked=(x.days||[]).includes(+c.value));scrollTo({top:0,behavior:'smooth'});toast('Edit mode — change the fields and press Save')}
+function togAN(id){run(async()=>{await api('/autonotif/'+id+'/toggle',{});show()})}
+function delAN(id){if(confirm('Delete this auto notification?'))run(async()=>{await api('/autonotif/'+id,null,'DELETE');show()},'Deleted')}
+function togSched(id){run(async()=>{await api('/schedule/'+id+'/toggle',{});show()})}
+function delSched(id){if(confirm('Delete this schedule? Matches already created will stay.'))run(async()=>{await api('/schedule/'+id,null,'DELETE');show()},'Deleted')}
+function runSched(){run(async()=>{const r=await api('/schedules/run',{});toast(r.created?r.created+' match(es) created ✓':'All matches already exist');show()})}
+function addPromo(){run(async()=>{await api('/promo',{code:$('#pc').value,bonus:$('#pb').value,maxUses:$('#pm').value,expires:$('#pe').value?new Date($('#pe').value).toISOString():''});show()},'Code created ✓')}
+function delPromo(c){if(confirm('Delete '+c+'?'))run(async()=>{await api('/promo/'+encodeURIComponent(c),null,'DELETE');show()})}
+function addFaq(){const d=document.createElement('div');d.className='ed';d.style.alignItems='flex-start';d.innerHTML='<input class="fq" placeholder="Question"><textarea class="fa" rows="2" placeholder="Answer" style="flex:2"></textarea><button class="sm r" onclick="this.parentNode.remove()">✕</button>';$('#faqs').appendChild(d)}
+function openChat(id){F.chat=id;show()}
+function closeChat(){F={};show()}
+const chatBubbles=c=>c.msgs.map(m=>`<div class="cmsg ${m.from}">${esc(m.text)}<small>${fT(m.at)}${m.from=='admin'&&!m.auto?`<span class="tk${m.at<=(c.userSeenAt||0)?' r':''}">✓✓</span>`:''}</small></div>`).join('')||'<p style="color:var(--mu);margin:auto">No messages</p>';
+async function chatThread(id){
+  const [c,st]=await Promise.all([api('/chat/'+id),api('/settings')]);let n=c.msgs.length;
+  shell('Chat · '+c.username,`<div class="cw"><div class="chh"><button class="o sm" onclick="closeChat()">← Back</button><div><b>${esc(c.username)}</b>${c.user?`<small>📞 ${esc(c.user.phone||'-')} · ✉ ${esc(c.user.email||'-')} · Deposit ${rs(c.user.dep)} · Win ${rs(c.user.win)}</small>`:''}</div><span style="flex:1"></span><button class="o sm" onclick="chatStatus('${id}','${c.status=='open'?'closed':'open'}')">${c.status=='open'?'Mark resolved':'Reopen'}</button><button class="o sm r" onclick="chatClear('${id}')">Clear</button></div>
+  <div class="cm" id="cm">${chatBubbles(c)}</div>
+  ${(st.chatCanned||[]).length?`<div class="cq">${st.chatCanned.map((q,i)=>`<button onclick="useCanned(${i})">${esc(q.slice(0,38))}${q.length>38?'…':''}</button>`).join('')}</div>`:''}
+  <div class="cin"><input id="cin" placeholder="Type a reply…" onkeydown="if(event.key=='Enter')chatSend('${id}')"><button class="g" onclick="chatSend('${id}')">Send</button></div></div>`);
+  window._canned=st.chatCanned||[];const cm=$('#cm');cm.scrollTop=cm.scrollHeight;
+  window.CT=setInterval(async()=>{if(page!='tickets'||F.chat!=id){clearInterval(window.CT);return}try{const x=await api('/chat/'+id),el=$('#cm');if(!el)return;const h=chatBubbles(x);if(el.innerHTML!=h){const stick=el.scrollHeight-el.scrollTop-el.clientHeight<90||x.msgs.length!=n;el.innerHTML=h;if(stick)el.scrollTop=el.scrollHeight;n=x.msgs.length}}catch{}},4000)}
+function useCanned(i){const e=$('#cin');e.value=window._canned[i]||'';e.focus()}
+function chatSend(id){const e=$('#cin'),t=e.value.trim();if(!t)return;e.value='';run(async()=>{await api('/chat/'+id,{text:t});const x=await api('/chat/'+id);const el=$('#cm');el.innerHTML=chatBubbles(x);el.scrollTop=el.scrollHeight})}
+function chatStatus(id,s){run(async()=>{await api('/chat/'+id,{status:s});show()},s=='closed'?'Marked resolved ✓':'Reopened')}
+function chatClear(id){if(!confirm('Delete all messages of this chat?'))return;run(async()=>{await api('/chat/'+id,null,'DELETE');F={};show()},'Chat cleared')}
+function applyPre(i){const p=window._PRE[i][1];Object.keys(p).forEach(k=>{const e=$('#t_'+k);if(e)e.value=p[k]});$('#t_on').classList.add('on')}
+function saveCustom(){
+  const on=id=>$('#'+id).classList.contains('on'),lines=id=>$('#'+id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const o={googleClientId:$('#c_gid').value.trim(),chatEnabled:on('c_chat'),chatHours:$('#c_hours').value,chatAutoReply:$('#c_auto').value,chatQuick:lines('c_quick'),chatCanned:lines('c_canned'),features:{},theme:{},images:{}};
+  ['addCash','withdraw','daily','referral','promo','leaderboard','rules','google'].forEach(k=>o.features[k]=on('f_'+k));
+  if(on('t_on'))['hd','bg','s1','s2','line','acc','lime','gold'].forEach(k=>o.theme[k]=$('#t_'+k).value);
+  ['loginBg','addCash','refer','promo','wallet','profile','paid','free'].forEach(k=>{const v=$('#im_'+k).value.trim();if(v)o.images[k]=v});
+  o.faqList=[...document.querySelectorAll('#faqs .ed')].map(r=>({q:r.querySelector('.fq').value.trim(),a:r.querySelector('.fa').value.trim()})).filter(x=>x.q&&x.a);
+  o.menuLinks=[...document.querySelectorAll('#mlinks .ed')].map(r=>({label:r.querySelector('.ml').value.trim(),url:r.querySelector('.mu2').value.trim()})).filter(x=>x.label&&x.url);
+  run(()=>api('/settings',o),'Saved ✓ (users see changes on next app open)')}
+function sendN(){run(async()=>{const r=await api('/notice',{title:$('#nt').value,body:$('#nb').value,image:$('#ni').value});show();toast('Sent ✓ ('+r.devices+' devices)')})}
+function delN(id){run(async()=>{await api('/notice/'+id,null,'DELETE');show()})}
+function routeFromHash(){const h=location.hash.replace(/^#\/?/,'').split('/'),p=h[0];if(p&&typeof P[p]==='function'){page=p;F={};if(p=='tickets'&&h[1])F.chat=h[1]}else{page='dash';F={}}}
+window.addEventListener('popstate',()=>{routeFromHash();show()});
+routeFromHash();
+show();
+</script><style>#kpi{position:fixed;left:0;right:0;bottom:0;z-index:40;background:Canvas;color:CanvasText;border-top:1px solid #8886;display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;font-weight:700;font-size:13px}#kpi:empty{display:none}#kpi span{border:1px solid #8886;border-radius:8px;padding:6px 10px}.flagged{outline:2px solid #f59e0b}.rsplit{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.rsplit>#draftBox{flex:1 1 280px;position:sticky;top:0;max-height:45vh;overflow:auto;background:Canvas;color:CanvasText;z-index:2}.rsplit>.rt2{flex:2 1 320px;overflow-x:auto}</style>
+<script>
+let nextT=0;const K=document.createElement('div');K.id='kpi';document.body.prepend(K);
+async function kpi(){if(!T){K.textContent='';return}try{const[m,d]=await Promise.all([api('/matches'),api('/disputes')]);const u=m.filter(x=>['upcoming','ongoing'].includes(x.status)).reduce((n,x)=>n+new Set(x.players.filter(p=>p.status=='PENDING_VERIFY'&&p.utr).map(p=>p.uid)).size,0);const nx=m.filter(x=>x.status=='upcoming'&&x.time>Date.now()).sort((a,b)=>a.time-b.time)[0];nextT=nx?nx.time:0;K.innerHTML=`<span class="${u?'hot':''}">Pending UTRs: ${u}</span><span class="${d.some(x=>!x.status)?'hot':''}">Open disputes: ${d.filter(x=>!x.status).length}</span><span id="knx"></span>`;clock()}catch{}}
+function clock(){const e=$('#knx');if(!e)return;let s=Math.max(0,nextT-Date.now())/1000|0;e.textContent=nextT?`Next match: ${s/3600|0}h ${s/60%60|0}m ${s%60}s`:'No upcoming match'}
+setInterval(clock,1000);setInterval(kpi,30000);setTimeout(kpi,1500);
+function cloneM(id){const m=_m.find(x=>x.id==id);if(!m||!confirm('Clone for the next day?'))return;const d=new Date(m.time);d.setDate(d.getDate()+1);while(d<Date.now())d.setDate(d.getDate()+1);const b={...m,time:d.toISOString(),roomId:'',roomPass:''};['id','status','players','result','regDeadline'].forEach(k=>delete b[k]);run(async()=>{await api('/match',b);show();kpi()},'Match cloned')}
+function slotsWA(id){const m=_m.find(x=>x.id==id),T2=teamsOf(m);copyT(`*${m.title}* (${fT(m.time)})\n\n`+Array.from({length:m.slots},(_,i)=>{const t=T2.find(x=>x.slot==i+1);return `${i+1}. ${t?t.team||t.ign:'Open'}`}).join('\n'))}
+function annM(id){const body=prompt('Delay / room update to all players of this match:');if(body)run(async()=>{const r=await api(`/match/${id}/message`,{title:'Match update',body});toast('Sent to '+r.sent)})}
+const flags=()=>{try{return JSON.parse(localStorage.getItem('flags'))||[]}catch{return[]}};
+function flagU(id){let f=flags();f=f.includes(id)?f.filter(x=>x!=id):[...f,id];try{localStorage.setItem('flags',JSON.stringify(f))}catch{}show()}
+const api0=api;
+api=async function(p,b,m){const sel=$('#rej'),rej=sel&&b&&b.uid&&/reject/i.test(b.action||'');const why=rej?sel.value:'';const r=await api0.apply(this,arguments);if(why)await api0(p.replace(/\/[^/]+$/,'/message'),{uid:b.uid,title:'Payment rejected',body:why}).catch(()=>toast('Rejected, but reason not sent'));return r};
+const btn=(t,f)=>{const b=document.createElement('button');b.className='sm o';b.textContent=t;b.onclick=f;return b};
+new MutationObserver(()=>{
+document.querySelectorAll('button[onclick^="matchForm(\'"]:not([data-x])').forEach(e=>{e.dataset.x=1;const id=(/^matchForm\('([^']+)'\)$/.exec(e.getAttribute('onclick'))||[])[1];if(id)e.before(btn('Clone Match',()=>cloneM(id)),btn('Copy WhatsApp Slot List',()=>slotsWA(id)),btn('Announce',()=>annM(id)))});
+document.querySelectorAll('button[onclick^="uact(\'"]:not([data-x])').forEach(e=>{e.dataset.x=1;const x=/uact\('([^']+)','(ban|unban)'\)/.exec(e.getAttribute('onclick'));if(!x||!e.closest('tr'))return;const on=flags().includes(x[1]);if(on)e.closest('tr').classList.add('flagged');e.after(btn(on?'Unflag':'Flag',()=>flagU(x[1])))});
+const h=[...document.querySelectorAll('.modal h3')].find(e=>e.textContent.startsWith('Paid queue'));if(h&&!$('#rej'))h.insertAdjacentHTML('afterend','<label>Reject reason</label><select id="rej"><option>Blur screenshot</option><option>Wrong amount</option><option>Duplicate UTR</option></select>');
+const d=$('#draftBox'),t=$('#resT');if(d&&t&&!d.parentNode.classList.contains('rsplit')){const w=document.createElement('div'),r=document.createElement('div'),tb=t.closest('table')||t;w.className='rsplit';r.className='rt2';tb.before(w);r.append(tb);w.append(d,r)}
+}).observe(document.body,{childList:true,subtree:true});
+</script>
+<style>@keyframes fx-in{from{opacity:0;transform:translate3d(0,10px,0)}}
+@keyframes fx-up{from{opacity:0;transform:translate3d(0,100%,0)}}
+@keyframes fx-down{to{opacity:0;transform:translate3d(0,40%,0)}}
+@keyframes fx-gone{to{opacity:0}}
+@keyframes fx-pulse{50%{opacity:.35;transform:scale(.7)}}
+button,a.btn,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,opacity .12s}
+button:not(:disabled):active,a.btn:active,[role=button]:active{transform:scale(.97)!important}
+@media(hover:hover){button:not(:disabled):hover,a.btn:hover{opacity:.9}}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+@media(max-width:1099px){aside{left:0!important;transform:translate3d(-105%,0,0);transition:transform .16s ease-out!important}aside.open{transform:none}}
+.ov{transition:opacity .16s}
+.modal:not([data-gone])>*{animation:fx-pop .16s ease-out}.modal[data-gone]{animation:fx-gone .16s forwards}@keyframes fx-pop{from{opacity:0;transform:translate3d(0,12px,0) scale(.97)}}
+.toast{animation:fx-in .18s ease-out}
+#kpi .hot::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#f59e0b;animation:fx-pulse 1.4s ease-in-out infinite}
+.fx-done{animation:fx-done .5s ease-out}@keyframes fx-done{30%{opacity:.35;transform:translate3d(6px,0,0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style><script>new MutationObserver(l=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;l.forEach(r=>r.removedNodes.forEach(n=>{if(n.nodeType!=1||!n.matches('.modal')||n.dataset.gone)return;const c=n.cloneNode(true);c.dataset.gone=1;c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.style.pointerEvents='none';document.body.appendChild(c);setTimeout(()=>c.remove(),180)}))}).observe(document.body,{childList:true});
+let fxRow;document.addEventListener('click',e=>{const r=e.target.closest('tr,.modal .card>div');if(r)fxRow=r},true);
+const fxApi=api;api=async function(p,b,m){const r=await fxApi.apply(this,arguments);if(b&&/paid|payout|withdraw|deposit|dispute/.test(p)&&fxRow&&fxRow.isConnected){fxRow.classList.add('fx-done');await new Promise(k=>setTimeout(k,300))}return r};</script>
+<style id="one">:root,:root[data-theme],[data-theme=dark]{color-scheme:dark!important;--bg:#06060c!important;--s1:#141828!important;--s2:#1b2033!important;--s3:#242a42!important;--line:#1e3a5f!important;--tx:#f1f5f9!important;--mu:#9ca3af!important;--ac:#22d3ee!important;--g:#34d399!important;--r:#f87171!important;--gold:#fbbf24!important;--btn:#4f46e5!important;--gb:#15803d!important;--rb:#dc2626!important}body{background:#06060c!important;color:#f1f5f9}aside,[data-theme=dark] aside,header{background:#0d1020!important}#kpi{background:#0d1020!important;color:#f1f5f9!important}</style></body></html>

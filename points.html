@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Points Table</title>
+<style>body{margin:0;padding:16px;background:#06060c;color:#fff;font-family:system-ui}a{color:#67e8f9}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 4px;border-bottom:1px solid #ffffff22;text-align:center}td:nth-child(2){text-align:left}select,input,textarea,button{font:inherit;padding:8px;margin:4px 4px 4px 0;border-radius:6px;border:1px solid #ffffff33;background:#151C28;color:#fff;max-width:100%}.b{font-size:11px;background:#DC2626;border-radius:4px;padding:1px 5px;margin-left:4px}.c{border-top:1px solid #ffffff33;margin-top:16px;padding-top:8px}</style>
+<a href="/app" onclick="history.back();return false">← Back</a><h2>Points Table</h2>
+<select id="sel"></select><p id="rule"></p><table id="t"><tr><td class="fx-sk"></td></tr><tr><td class="fx-sk"></td></tr><tr><td class="fx-sk"></td></tr></table>
+<button id="copy">Copy for WhatsApp/Discord</button><button id="dl">CSV</button>
+<div id="me"></div><div id="adm"></div>
+<script>
+const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mid=new URLSearchParams(location.search).get('m')||'';
+const tok=k=>{try{return localStorage.getItem(k)}catch{return null}};
+async function api(p,key,body){const r=await fetch('/api'+p,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(key&&tok(key)||'')},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Error');return j}
+let L=[],title='Overall';
+const flag=x=>(x.ban?' BAN':'')+(x.dq?' DQ':'');
+async function load(){
+  const [rows,meta]=await Promise.all([api('/points'+(mid?'?m='+encodeURIComponent(mid):'')),api('/points/meta?m='+encodeURIComponent(mid))]);L=rows;
+  $('sel').innerHTML='<option value="">Overall</option>'+meta.matches.map(m=>`<option value="${e(m.id)}" ${m.id==mid?'selected':''}>${e(m.title)} (${new Date(m.time).toLocaleDateString('en-IN')})</option>`).join('');
+  title=(meta.matches.find(m=>m.id==mid)||{}).title||'Overall';
+  $('rule').innerHTML=`<small>Place: ${meta.cfg.place.join(', ')} · Kill: ${meta.cfg.kill}${mid?'':' (match ke rules alag ho sakte hain)'}<br>Tie: Booyah → Kills → Last match rank</small>`;
+  $('t').innerHTML=L.length?'<tr><th>#</th><th>Team</th><th>M</th><th>Booyah</th><th>Kills</th><th>Place</th><th>Total</th></tr>'+L.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.team)}${x.ban?'<span class="b">BAN</span>':''}${x.dq?'<span class="b">DQ</span>':''}</td><td>${x.played}</td><td>${x.booyah}</td><td>${x.kills}</td><td>${x.place}</td><td><b>${x.total}</b></td></tr>`).join(''):'<tr><td>No results yet</td></tr>';
+  adminBox(meta.cfg);
+}
+$('sel').onchange=()=>location.search=$('sel').value?'?m='+encodeURIComponent($('sel').value):'';
+$('copy').onclick=async()=>{const t=`🏆 *${title}*\n`+L.map((x,i)=>`${i+1}. ${x.team} - ${x.total} pts (${x.kills} kills)${flag(x)}`).join('\n');try{await navigator.clipboard.writeText(t);alert('Copied')}catch{prompt('Copy',t)}};
+$('dl').onclick=()=>{const q=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';const rows=[['Rank','Team','Matches','Booyah','Kills','Place','Total','Flag'],...L.map((x,i)=>[i+1,x.team,x.played,x.booyah,x.kills,x.place,x.total,flag(x).trim()])];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='points.csv';a.click()};
+async function meBox(){
+  if(!mid||!tok('tk'))return;
+  const m=await api('/match/'+encodeURIComponent(mid),'tk').catch(()=>null),t=m&&m.team;
+  if(!t||!m.joined||Date.now()>t.disputeUntil)return;
+  $('me').innerHTML=`<div class="c"><h3>Dispute</h3>${t.disputed?'Submitted.':`<small>Open till ${new Date(t.disputeUntil).toLocaleTimeString('en-IN')}</small><br><textarea id="dx" rows="3" placeholder="Problem likhein"></textarea><br><button id="ds">Submit</button>`}</div>`;
+  if($('ds'))$('ds').onclick=async()=>{try{await api('/dispute','tk',{matchId:mid,text:$('dx').value});meBox()}catch(x){alert(x.message)}};
+}
+async function adminBox(cfg){
+  if(!tok('atk'))return;
+  const D=await api('/admin/disputes','atk').catch(()=>null);if(!D)return;
+  $('adm').innerHTML=`<div class="c"><h3>Admin: point rules (${mid?'ye match':'default'})</h3><input id="pl" value="${cfg.place.join(',')}"><input id="kp" type="number" value="${cfg.kill}" style="width:70px"><button id="ps">Save</button></div><div class="c"><h3>Disputes</h3>${D.map((d,i)=>`<p><b>${e(d.team)}</b> · ${e(d.title)}<br>${e(d.text)}<br>${d.status?e(d.status):`Rank <input id="r${i}" type="number" value="${d.rank}" style="width:60px"> Kills <input id="k${i}" type="number" value="${d.kills}" style="width:60px"><button data-i="${i}" data-a="accept">Accept & recalculate</button><button data-i="${i}" data-a="reject">Reject</button>`}</p>`).join('')||'None'}</div>`;
+  $('ps').onclick=async()=>{try{await api('/admin/points-config','atk',{matchId:mid,place:$('pl').value.split(','),kill:$('kp').value});load()}catch(x){alert(x.message)}};
+  $('adm').querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const i=b.dataset.i,d=D[i];if(!confirm(b.dataset.a+' dispute?'))return;try{await api('/admin/dispute','atk',{matchId:d.matchId,uid:d.uid,action:b.dataset.a,rank:$('r'+i).value,kills:$('k'+i).value,note:prompt('Note (optional)')||''});load()}catch(x){alert(x.message)}});
+}
+load().then(meBox).catch(()=>{$('t').innerHTML='<tr><td>Could not load. Refresh the page.</td></tr>'});
+</script>
+<style>@keyframes fx-in{from{opacity:0;transform:translate3d(0,10px,0)}}
+@keyframes fx-up{from{opacity:0;transform:translate3d(0,100%,0)}}
+@keyframes fx-down{to{opacity:0;transform:translate3d(0,40%,0)}}
+@keyframes fx-gone{to{opacity:0}}
+@keyframes fx-pulse{50%{opacity:.35;transform:scale(.7)}}
+button,a.btn,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,opacity .12s}
+button:not(:disabled):active,a.btn:active,[role=button]:active{transform:scale(.97)!important}
+@media(hover:hover){button:not(:disabled):hover,a.btn:hover{opacity:.9}}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+body{animation:fx-in .18s ease-out}
+td.fx-sk{height:20px;background:#ffffff12;animation:fx-pulse2 1.1s ease-in-out infinite}@keyframes fx-pulse2{50%{opacity:.35}}
+a{display:inline-block}a:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
