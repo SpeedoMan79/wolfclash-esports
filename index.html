@@ -717,9 +717,7 @@ html body .brand span{font-size:11px;color:var(--mute)}
 </head><body>
 <style id="wc-glass">
 html{zoom:.85}
-html.has-bg.admin-bg body::before{background-image:var(--art-bg),radial-gradient(90% 45% at 0% 0%,#c95a2e,transparent 75%),radial-gradient(90% 55% at 100% 30%,#2c3f86,transparent 75%),linear-gradient(165deg,#4a1f3f,#7a3320)!important;background-size:62% auto,cover,cover,cover!important;background-position:center,center,center,center!important;background-repeat:no-repeat!important;background-blend-mode:screen,normal,normal,normal}
 :root{--g:linear-gradient(145deg,#ffffff21,#ffffff0a);--ge:1px solid #ffffff2e;--hot:linear-gradient(100deg,#ff5a5f,#ff9a52)}
-html.has-bg body::before{background:linear-gradient(#0b0a1a40,#0b0a1a8c),var(--art-bg) center/cover!important}
 html body :is(.top,.sub,.stat,.tri button,.mc,.tile,.mi2,.card,.ibs>*,.tmr,.rulebox,.wst div,.wq button,.pass,.h,.lbr,.jr){background:var(--g)!important;border:var(--ge)!important;box-shadow:inset 0 1px 0 #ffffff26!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 html body :is(.stat,.mc,.tile,.card,.pass,.ibs>*){border-radius:22px!important}
 html body :is(.mi2,.tri button,.wq button,.h,.lbr,.tmr){border-radius:18px!important}
@@ -1360,7 +1358,7 @@ boot().finally(()=>window.splashDone&&splashDone());
 </script>
 <script>
 /* optional artwork from /assets: applied only when the file really loads */
-for(const [v,f] of [['bg','app-bg'],['hero','match-hero'],['trophy','trophy']]){
+for(const [v,f] of [['hero','match-hero'],['trophy','trophy']]){
   const i=new Image();i.onload=()=>{if((window.adminArt||{})[v])return;document.documentElement.style.setProperty('--art-'+v,`url("/assets/${f}.webp")`);document.documentElement.classList.add('has-'+v)};i.src='/assets/'+f+'.webp';
 }
 </script>
