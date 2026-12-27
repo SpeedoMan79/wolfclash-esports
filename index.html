@@ -716,6 +716,7 @@ html body .brand span{font-size:11px;color:var(--mute)}
 </style>
 </head><body>
 <style id="wc-glass">
+html{zoom:.85}
 :root{--g:linear-gradient(145deg,#ffffff21,#ffffff0a);--ge:1px solid #ffffff2e;--hot:linear-gradient(100deg,#ff5a5f,#ff9a52)}
 html.has-bg body::before{background:linear-gradient(#0b0a1a40,#0b0a1a8c),var(--art-bg) center/cover!important}
 html body :is(.top,.sub,.stat,.tri button,.mc,.tile,.mi2,.card,.ibs>*,.tmr,.rulebox,.wst div,.wq button,.pass,.h,.lbr,.jr){background:var(--g)!important;border:var(--ge)!important;box-shadow:inset 0 1px 0 #ffffff26!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -724,7 +725,6 @@ html body :is(.mi2,.tri button,.wq button,.h,.lbr,.tmr){border-radius:18px!impor
 html body :is(.btn,.pbtn,.cta,.go){background:var(--hot)!important;color:#fff!important;border:0!important;border-radius:99px!important;text-shadow:0 1px 2px #0006}
 html body .cta.stk{box-shadow:0 10px 24px -12px #000!important}
 html body .cta.stk::before,html body .cta.stk::after{display:none}
-html body a.btn[href^="/points"]{display:block;background:var(--g)!important;border:var(--ge)!important}
 html body :is(.land,.promo):not([style]){background:linear-gradient(150deg,#ff8a5247,#5a3c8c40 60%,#ffffff0d)!important;border:var(--ge)!important;border-radius:26px}
 html body .pool{background:linear-gradient(135deg,#ff8a52a6,#ffffff14)!important;border:var(--ge)}
 html body .cban{border-radius:26px}
@@ -900,7 +900,7 @@ function authView(){
   <div class="err" id="er" role="alert"></div>
   <button class="pbtn" id="go">${su?'Sign Up':'Login'}</button>
   ${gOn()?'<div class="or">or</div><div class="gsi" id="gb"></div>':''}
-  <p class="alt">${su?'Already have an account?':'Don’t have an account?'} <button id="sw">${su?'Login':'Sign Up'}</button></p>${su?'':`<p class="alt">Forgot password? Contact support: ${esc(S.set.contact||'')}</p>`}</div>${helpUrl()?`<a class="fab" style="bottom:20px" href="${esc(helpUrl())}" target="_blank" rel="noopener" aria-label="Help">${ic(P.help)}</a>`:''}`;
+  <p class="alt">${su?'Already have an account?':'Don’t have an account?'} <button id="sw">${su?'Login':'Sign Up'}</button></p><p class="alt">Forgot password? ${/^https:\/\//i.test(S.set.whatsapp||S.set.telegram||'')?`<a href="${esc(S.set.whatsapp||S.set.telegram)}" target="_blank" rel="noopener" style="color:#ffb347">Contact Support</a>`:'Contact Support'}</p></div>${helpUrl()?`<a class="fab" style="bottom:20px" href="${esc(helpUrl())}" target="_blank" rel="noopener" aria-label="Help">${ic(P.help)}</a>`:''}`;
   if(S.gerr){$('#er').textContent=S.gerr;S.gerr=''}
   if(gOn())gsi(su);FX.shower({count:2,speed:3.8,colors:['#F2B632','#2563EB','#FFB02E','#F2B632']});
   $('#sw').onclick=()=>{S.mode=su?'login':'signup';authView()};
@@ -952,11 +952,11 @@ V.home=async()=>{
   <div class="shd"><h2>My Contests</h2><button onclick="nav('mine')">View All ›</button></div>
   <div class="tri">${[['ongoing','Ongoing','Live','M10 8l6 4-6 4zM12 3a9 9 0 100 18 9 9 0 000-18z'],['upcoming','Upcoming','Soon','M4 6h16v15H4zM8 3v5M16 3v5M4 11h16'],['resulted','Result','Done','M8 12l3 3 5-6M12 3a9 9 0 100 18 9 9 0 000-18z']].map(x=>`<button class="${x[0]}" onclick="nav('mine',{st:'${x[0]}'})">${sv(x[3])}<span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}</div>
   <div class="brand"><b>${name} TOURNAMENTS</b><span>Big Winnings For All</span></div>
-  ${card('free','Free Matches','Explore now')}${card('paid','Paid Matches','Coming soon')}
+  ${card('free','Free Matches','Explore now')}${card('paid','Paid Matches',S.set.paidOpen?'Explore now':'Coming soon')}
   <div class="modes">${gs.filter(g=>g.image).map(g=>`<button data-g="${esc(g.id)}"><span ${g.image?`style="background-image:url('${esc(g.image)}')"`:''}></span><b>${esc(g.name)}</b></button>`).join('')}</div>
   ${(S.trust&&S.trust.withdrawals||[]).length?`<div class="shd"><h2>Recent withdrawals</h2></div><div class="rw">${S.trust.withdrawals.map(x=>`<div><span>${esc(x.name)}</span><b>${rs(x.amt)}</b></div>`).join('')}</div>`:''}`);
   A.querySelector('[data-k=free]').onclick=()=>nav('tlist',{st:'upcoming'});
-  A.querySelector('[data-k=paid]').onclick=()=>toast('Paid matches are not open yet');
+  A.querySelector('[data-k=paid]').onclick=()=>S.set.paidOpen?nav('modes',{k:'paid'}):toast('Paid matches are not open yet');
   A.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>nav('mode',{g:x.dataset.g,st:'upcoming',k:'free'}));
   clearInterval(S.bt);const sl=A.querySelector('.slide');
   if(sl&&bn.length>1){const im1=[...sl.children],box=A.querySelector('.bdots'),pill=document.createElement('b');box.appendChild(pill);let i=0,raf=0;
@@ -1077,7 +1077,7 @@ V.match=async({id})=>{
   <div class="ib wide">Match Schedule: <b>${dayOf(m.time)} at ${new Date(m.time).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</b></div>
   
   ${room?`<div style="padding:12px 16px 0">${room}</div>`:''}
-  <div style="display:flex;gap:10px;padding:12px 16px 0">${m.joined&&(m.status=='upcoming'||m.status=='ongoing')?'<button class="btn" id="mcall" style="background:#25D366">WhatsApp Call</button>':''}<a class="btn" href="/points?m=${encodeURIComponent(id)}" style="text-align:center;text-decoration:none">Points Table</a></div>${res}
+  <div style="display:flex;gap:10px;padding:12px 16px 0">${m.joined&&(m.status=='upcoming'||m.status=='ongoing')?'<button class="btn" id="mcall" style="background:#25D366">WhatsApp Call</button>':''}<a class="btn" href="/points?m=${encodeURIComponent(id)}" style="text-align:center;text-decoration:none;background:#2a1f36!important;color:#fff!important;border:1px solid #ffffff40!important">Points Table</a></div>${res}
   <h2 class="sec">About this Match</h2><div class="rulebox"><h3>Rules and Regulations</h3><p class="pre" style="color:var(--ink)">${esc(S.set.rules||'Rules will be added soon.')}</p><h3>Format</h3><p class="pre" style="color:var(--ink)">${esc(S.set.format||'')}</p><h3>Refund / cancellation</h3><p class="pre" style="color:var(--ink)">${esc(S.set.refundPolicy||'')}</p></div>
   <div class="fp" style="margin:0 16px 14px"><b>Fair play</b><ul><li>Room ID and password appear in the app before the match starts.</li><li>If a match is cancelled or doesn’t fill, contact support with your payment UTR for any refund.</li><li>Every result is published with rank, kills and prize for each player.</li></ul></div><button class="vj" id="vj">VIEW ALL JOININGS</button>${cta?cta.replace('class="cta','class="cta stk'):''}`,{nonav:true,cta:false});
   const mc=$('#mcall');if(mc)mc.onclick=async()=>{try{location.href=(await api('/call?m='+encodeURIComponent(id))).link}catch(e){toast(e.message)}};
