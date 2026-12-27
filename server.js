@@ -21,6 +21,7 @@ try { if (process.env.FIREBASE_SERVICE_ACCOUNT) { const fb = require('firebase-a
 const zlib = require('zlib');
 const fsRaw = require('fs');
 const IS_PROD = !!process.env.RENDER || process.env.NODE_ENV === 'production';
+const PAID = process.env.PAID_MATCHES === '1'; // paid (entry fee) matches stay off unless this is set
 const {
   ADMIN_USER = 'admin', ADMIN_PASS = '', ZAPUPI_KEY, ZAPUPI_WEBHOOK_TOKEN = '', BASE_URL = '',
   ZAPUPI_API = 'https://pay.zapupi.com/api', ALLOW_ZAPUPI_TEST, PORT = 3000, ALLOW_MEMORY_DB, ALLOW_REDIS_IMAGES,
@@ -67,7 +68,7 @@ const DEFAULT = () => ({
   matches: [], joins: [], deposits: [], withdrawals: [], txns: [], notices: [], promos: [], tickets: [], logs: [], schedules: [], autoNotifs: [],
   adminPush: [], adminAlerts: [], payouts: [], bots: [], botWins: [],
   settings: {
-    appName: 'FF Scrims', logo: '', announcement: 'Welcome! Play fair.',
+    appName: 'WolfClash', upiId: '', logo: '', announcement: 'Welcome! Play fair.',
     format: 'Squad (4 players), 12 slots. Points: placement + 1 per kill. Check-in: 15 to 5 minutes before the match.',
     refundPolicy: 'If a match is cancelled, or a verified payment does not get a slot, the entry fee is sent back by UPI within 3 working days. No refund for no-show, missed check-in or disqualification. Contact support with your UTR.',
     signupBonus: 0, referrerBonus: 0, referralMinEntry: 0,
@@ -126,11 +127,31 @@ function migrateTickets() { // old ticket system removed: fold every old ticket 
 }
 function migrate() { // assign slots to old joins
   migrateTickets();
+  const st = db.settings;
+  if (st.appName === 'FF Scrims') st.appName = 'WolfClash';
+  if (st.terms === 'Terms & Conditions') st.terms = 'DRAFT TERMS\n1. You must be 18 or older.\n2. One account per person. Hacks, teaming and fake details lead to a ban.\n3. Match results are decided by the organiser. Disputes must be raised within 30 minutes of the result.\n4. Refunds follow the refund policy.\n5. This app is not affiliated with or endorsed by Garena.';
+  if (st.privacy === 'Privacy Policy') st.privacy = 'DRAFT PRIVACY POLICY\nWe collect your name, username, mobile number, email, in-game name and ID, match history, support messages, notification tokens and any payment reference you submit. We use them to run matches, pay prizes, prevent cheating and give support. Services used to run the app (hosting, database, Google sign-in, notifications, admin alerts) process this data for us. You can delete your account from the Profile screen. Records needed for payments and disputes may be kept without your name. For questions, contact support.';
+  (db.payouts || []).forEach(p => { // a prize already marked PAID must not stay in the wallet
+    if (p.status !== 'PAID' || p.type === 'refund' || p.debited) return;
+    p.debited = true; debitPrize(p);
+  });
   db.matches.forEach(m => {
     const sz = sizeOf(m), js = db.joins.filter(j => j.matchId === m.id), used = new Set(js.filter(j => j.slot).map(j => j.slot + '-' + j.pos));
     js.filter(j => !j.slot).forEach(j => { for (let s = 1; s <= m.slots && !j.slot; s++) for (let p = 0; p < sz && !j.slot; p++) if (!used.has(s + '-' + p)) { j.slot = s; j.pos = p; used.add(s + '-' + p); } if (!j.slot) { j.slot = m.slots + 1; j.pos = 0; } });
   });
 }
+function debitPrize(p) {
+  const u = db.users[p.uid]; if (!u) return;
+  const a = Math.min(u.win, p.amount); if (a > 0) { u.win -= a; tx(u, 'debit', 'win', a, 'Prize paid: ' + p.match); }
+}
+// entry fee paid by UPI and the seat is removed: record the refund owed
+function refundDue(m, row, seats) {
+  if (!row.noDebit || !row.utr || !(num(m.fee) > 0)) return false;
+  db.payouts.unshift({ id: uid(), type: 'refund', matchId: m.id, match: m.title, uid: row.uid, winner: (db.users[row.uid] || {}).username || row.team, amount: num(m.fee) * seats, payUtr: row.utr, ref: '', status: 'PENDING', at: Date.now() });
+  return true;
+}
+// team lost its slot before submitting a UTR: remember it, so a late UTR can still be recorded
+const expire = (m, row) => { if (num(m.fee) > 0 && row.noDebit && !row.utr) m.expired = { ...(m.expired || {}), [row.uid]: row.team }; };
 const isBotUid = id => String(id).startsWith('bot:');
 const notify = (to, title, body, image) => { if (Array.isArray(to)) { to = to.filter(x => !isBotUid(x)); if (!to.length) return 0; } db.notices.unshift({ id: uid(), title, body, image: image || '', to, at: Date.now() }); db.notices = db.notices.slice(0, 500); return queuePush(to, title, body, image); };
 
@@ -269,7 +290,7 @@ app.use('/api/admin', (req, res, next) => {
 });
 
 app.use(['/api/login', '/api/signup', '/api/admin/login', '/api/google/exchange', '/api/google/complete'], rl(10, 15 * 60e3));
-app.use(['/api/deposit', '/api/withdraw', '/api/promo', '/api/daily', '/api/join', '/api/change-slot', '/api/password', '/api/admin/upload', '/api/push/subscribe'], rl(30, 60e3));
+app.use(['/api/deposit', '/api/withdraw', '/api/promo', '/api/daily', '/api/join', '/api/change-slot', '/api/password', '/api/admin/upload', '/api/push/subscribe', '/api/utr', '/api/dispute', '/api/account/delete'], rl(30, 60e3));
 app.use((req, res, next) => { // gzip big text/JSON responses: 3-5x smaller on mobile data
   if (!/\bgzip\b/.test(req.headers['accept-encoding'] || '')) return next();
   const send = res.send;
@@ -294,7 +315,7 @@ app.use('/api', (req, res, next) => {
 const wrap = fn => (req, res) =>
   lock(async () => {
     try { await fn(req, res); }
-    catch (e) { console.error(e); if (!res.headersSent) res.status(e.status || 500).json({ error: e.message || 'Server error' }); }
+    catch (e) { console.error(e); if (!res.headersSent) res.status(e.status || 500).json({ error: e.status ? e.message : 'Server error' }); }
   });
 const fail = (m, s = 400) => { const e = new Error(m); e.status = s; throw e; };
 
@@ -395,6 +416,7 @@ app.post('/api/signup', wrap(async (req, res) => {
   const firstName = String(req.body.firstName || '').trim().slice(0, 30), lastName = String(req.body.lastName || '').trim().slice(0, 30);
   const phone = String(req.body.phone || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
   const email = String(req.body.email || '').trim().toLowerCase();
+  if (req.body.agree !== true) fail('Confirm that you are 18 or older and accept the terms');
   if (!firstName) fail('Enter your first name');
   if (!/^[a-z0-9_]{3,20}$/.test(username)) fail('Username 3-20 chars (a-z, 0-9, _)');
   if (!/^[6-9]\d{9}$/.test(phone)) fail('Enter a valid 10-digit mobile number');
@@ -420,7 +442,7 @@ const googleOn = () => !!googleId() && !(db && db.settings.features && db.settin
 const gCodes = new Map(); // one-time codes (60 s) handed to the browser after Google redirects back
 const gCookie = req => (/(?:^|;\s*)g_csrf_token=([^;]+)/.exec(req.headers.cookie || '') || [])[1];
 async function verifyGoogle(idToken) {
-  const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken));
+  const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken), { signal: AbortSignal.timeout(8000) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.aud !== googleId() || !/^(https:\/\/)?accounts\.google\.com$/.test(j.iss || '') || String(j.email_verified) !== 'true' || !j.email || +j.exp * 1000 < Date.now()) fail('Google sign-in failed. Please try again.', 401);
   return { sub: String(j.sub), email: String(j.email).toLowerCase(), name: String(j.name || ''), given: String(j.given_name || ''), family: String(j.family_name || '') };
@@ -445,7 +467,11 @@ app.post('/api/google/exchange', wrap(async (req, res) => {
   const u = users.find(x => x.googleId === g.sub) || users.find(x => x.email === g.email);
   if (u) {
     if (u.banned) fail('Account banned', 403);
-    if (!u.googleId) { u.googleId = g.sub; await save(); }
+    if (!u.googleId) {
+      // the email on a password account was never verified: whoever set that password loses access
+      if (!u.emailVerified) { u.hash = bcrypt.hashSync(crypto.randomBytes(24).toString('hex'), 10); u.pv = (u.pv || 0) + 1; u.push = []; u.fcm = []; }
+      u.googleId = g.sub; u.emailVerified = true; await save();
+    }
     return res.json(sessionFor(u));
   }
   // brand-new user: needs a username + mobile number once (wallet and withdraw need them)
@@ -456,6 +482,7 @@ app.post('/api/google/exchange', wrap(async (req, res) => {
 app.post('/api/google/complete', wrap(async (req, res) => {
   if (!googleOn()) fail('Google sign-in is not enabled', 403);
   let g; try { g = jwt.verify(String(req.body.pending || ''), JWT_SECRET); if (!g.gp) throw 0; } catch { fail('Google sign-in expired. Please try again.', 401); }
+  if (req.body.agree !== true) fail('Confirm that you are 18 or older and accept the terms');
   const username = String(req.body.username || '').trim().toLowerCase(), ref = String(req.body.ref || '').trim().toLowerCase();
   const phone = String(req.body.phone || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
   if (!/^[a-z0-9_]{3,20}$/.test(username)) fail('Username 3-20 chars (a-z, 0-9, _)');
@@ -464,7 +491,7 @@ app.post('/api/google/complete', wrap(async (req, res) => {
   if (users.some(x => x.username === username) || db.bots.some(b => b.username.toLowerCase() === username)) fail('Username already taken');
   if (users.some(x => x.phone === phone)) fail('This mobile number is already registered');
   if (users.some(x => x.email === g.email || x.googleId === g.sub)) fail('This Google account is already registered. Go back and sign in again.');
-  const u = { id: uid(), username, firstName: (g.given || g.name || username).slice(0, 30), lastName: (g.family || '').slice(0, 30), phone, email: g.email, googleId: g.sub, hash: bcrypt.hashSync(crypto.randomBytes(24).toString('hex'), 10), dep: 0, win: 0, bonus: 0, matches: 0, kills: 0, earning: 0, createdAt: Date.now(), referredBy: null, refPaid: false };
+  const u = { id: uid(), username, firstName: (g.given || g.name || username).slice(0, 30), lastName: (g.family || '').slice(0, 30), phone, email: g.email, emailVerified: true, googleId: g.sub, hash: bcrypt.hashSync(crypto.randomBytes(24).toString('hex'), 10), dep: 0, win: 0, bonus: 0, matches: 0, kills: 0, earning: 0, createdAt: Date.now(), referredBy: null, refPaid: false };
   if (ref) { const r = users.find(x => x.username === ref); if (r) u.referredBy = r.id; }
   const sb = num(db.settings.signupBonus);
   if (sb > 0 && u.referredBy) { u.bonus += sb; tx(u, 'credit', 'bonus', sb, 'Register bonus'); }
@@ -476,12 +503,13 @@ app.post('/api/google/complete', wrap(async (req, res) => {
 const loginFails = new Map();
 app.post('/api/login', wrap(async (req, res) => {
   const idn = String(req.body.username || '').trim().toLowerCase();
-  const fk = idn.slice(0, 60), nowT = Date.now(), fl = (loginFails.get(fk) || []).filter(t => nowT - t < 15 * 60e3);
-  if (fl.length >= 8) fail('Too many wrong attempts for this account. Try again in 15 minutes.', 429);
+  const nowT = Date.now(), recent = k => (loginFails.get(k) || []).filter(t => nowT - t < 15 * 60e3);
+  const all = 'all|' + idn.slice(0, 60), fk = req.ip + '|' + idn.slice(0, 60), fl = recent(fk), fa = recent(all);
+  if (fl.length >= 8 || fa.length >= 50) fail('Too many wrong attempts for this account. Try again in 15 minutes.', 429);
   const digits = idn.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
   const u = Object.values(db.users).find(x => x.username === idn || (x.email && x.email === idn) || (x.phone && digits && x.phone === digits));
-  if (!u || !bcrypt.compareSync(String(req.body.password || ''), u.hash)) { fl.push(nowT); if (loginFails.size > 5000) loginFails.clear(); loginFails.set(fk, fl); fail('Wrong login details or password', 401); }
-  loginFails.delete(fk);
+  if (!u || !bcrypt.compareSync(String(req.body.password || ''), u.hash)) { fl.push(nowT); if (loginFails.size > 5000) loginFails.clear(); loginFails.set(fk, fl); fa.push(nowT); loginFails.set(all, fa); fail('Wrong login details or password', 401); }
+  loginFails.delete(fk); loginFails.delete(all);
   if (u.banned) fail('Account banned', 403);
   res.json({ token: jwt.sign({ id: u.id, pv: u.pv || 0 }, JWT_SECRET, { expiresIn: '60d' }), user: pub(u) });
 }));
@@ -495,7 +523,7 @@ app.get('/api/settings', wrap(async (req, res) => {
 }));
 
 app.get('/api/games', wrap(async (req, res) => {
-  res.json(db.games.map(g => ({ ...g, count: db.matches.filter(m => m.gameId === g.id && m.status === 'upcoming').length, paidCount: db.matches.filter(m => m.gameId === g.id && m.status === 'upcoming' && num(m.fee) > 0).length, freeCount: db.matches.filter(m => m.gameId === g.id && m.status === 'upcoming' && !(num(m.fee) > 0)).length })));
+  res.json(db.games.map(g => ({ ...g, count: db.matches.filter(m => m.gameId === g.id && m.status === 'upcoming' && (PAID || !(num(m.fee) > 0))).length, paidCount: PAID ? db.matches.filter(m => m.gameId === g.id && m.status === 'upcoming' && num(m.fee) > 0).length : 0, freeCount: db.matches.filter(m => m.gameId === g.id && m.status === 'upcoming' && !(num(m.fee) > 0)).length })));
 }));
 
 const roomOpen = m => m.status === 'ongoing' || !m.roomShowMins || Date.now() >= m.time - m.roomShowMins * 6e4;
@@ -506,12 +534,14 @@ const matchView = (m, u) => {
     team: (() => { const wi = u ? (m.waitlist || []).findIndex(w => w.uid === u.id) : -1; return {
       status: mine ? mine.status || 'CONFIRMED' : wi >= 0 ? 'WAITLIST' : u && (m.dq || []).includes(u.id) ? 'DISQUALIFIED' : null,
       waitPos: wi + 1, holdUntil: mine && !mine.utr ? mine.holdUntil : 0, utr: !!(mine && mine.utr), ciFrom: m.time - CI_OPEN, ciTo: m.time - CI_CLOSE,
+      payTo: mine && mine.status === 'PENDING_VERIFY' ? db.settings.upiId : '', payAmount: num(m.fee) * 4, lateUtr: !!(u && !mine && (m.expired || {})[u.id]),
       disputeUntil: (m.resultAt || 0) + DISPUTE_MS, disputed: !!(u && (m.disputes || []).some(d => d.uid === u.id)) }; })(), seats: joined.map(j => ({ slot: j.slot, pos: j.pos, ign: j.ign, bot: !!j.bot, me: !!(u && j.uid === u.id) })), rankPrizes: m.rankPrizes || [], splitPrize: !!m.splitPrize, room: mine && (!mine.status || mine.status === 'CHECKED_IN' || mine.promoted && mine.status === 'CONFIRMED') && ['upcoming', 'ongoing'].includes(m.status) ? (roomOpen(m) ? { id: m.roomId, pass: m.roomPass } : { hidden: true, showAt: m.time - m.roomShowMins * 6e4 }) : null, result: m.status === 'resulted' ? m.result : null };
 };
 app.get('/api/matches', wrap(async (req, res) => {
   const u = (() => { try { return user(req); } catch { return null; } })();
   const { game, status = 'upcoming' } = req.query;
   let list = db.matches.filter(m => (!game || m.gameId === game) && m.status === status);
+  if (!PAID && status === 'upcoming') list = list.filter(m => !(num(m.fee) > 0) || (u && db.joins.some(j => j.matchId === m.id && j.uid === u.id)));
   if (status === 'resulted') list = list.filter(m => db.joins.some(j => j.matchId === m.id)); // no players = not shown
   if (status === 'cancelled') list = list.filter(m => m.refunded === undefined || m.refunded > 0);
   list.sort((a, b) => status === 'resulted' ? b.time - a.time : a.time - b.time);
@@ -553,6 +583,7 @@ function sweepSlots() {
       m.dq = [...(m.dq || []), ...ids]; m.fullNotified = false; n++;
       notify(ids, 'Slot released: ' + m.title, 'Check-in or payment proof was not received in time.');
     };
+    db.joins.forEach(j => { if (j.matchId === m.id && j.holdUntil && !j.utr && now > j.holdUntil) expire(m, j); });
     drop(j => j.holdUntil && !j.utr && now > j.holdUntil);
     if (now >= m.time - CI_CLOSE && !m.released) { m.released = true; n++; drop(j => j.status === 'CONFIRMED' && !j.promoted); }
     while (now < m.time && (m.waitlist || []).length && freeSlot(m)) {
@@ -567,6 +598,7 @@ app.post('/api/join', wrap(async (req, res) => {
   const u = user(req), m = db.matches.find(x => x.id === req.body.matchId);
   if (!m || m.status !== 'upcoming' || Date.now() >= m.time) fail('Match not available');
   if (m.regDeadline && Date.now() > m.regDeadline) fail('Registration is closed');
+  if (num(m.fee) > 0 && !(PAID && db.settings.upiId)) fail('Paid matches are not open yet');
   const team = String(req.body.teamName || '').replace(/\|/g, '').trim().slice(0, 24), contact = String(req.body.contact || '').replace(/\D/g, '').slice(-10);
   const players = (Array.isArray(req.body.players) ? req.body.players : []).slice(0, 4).map(cleanPlayer);
   if (team.length < 2) fail('Team name required');
@@ -596,6 +628,17 @@ app.post('/api/checkin', wrap(async (req, res) => {
   rows.forEach(j => { j.status = 'CHECKED_IN'; }); await save(); res.json({ ok: true });
 }));
 app.post('/api/utr', wrap(async (req, res) => {
+  const me = user(req), old = db.matches.find(x => x.id === req.body.matchId);
+  if (old && (old.expired || {})[me.id] && !teamRows(old, me.id).length) {
+    const ref = String(req.body.utr || '').replace(/\D/g, '');
+    if (ref.length !== 12) fail('Enter the 12-digit UTR');
+    if (db.joins.some(j => j.utr === ref) || (db.proofs || []).some(p => p.utr === ref)) fail('This UTR was already submitted');
+    refundDue(old, { noDebit: true, utr: ref, uid: me.id, team: old.expired[me.id] }, 4);
+    db.proofs = [{ utr: ref, matchId: old.id, uid: me.id, at: Date.now() }, ...(db.proofs || [])].slice(0, 3000);
+    delete old.expired[me.id];
+    adminNotify('Late UTR, check the money then refund: ' + old.title, me.username + ' • ' + ref);
+    await save(); return res.json({ ok: true });
+  }
   const { m, rows } = myTeam(req), utr = String(req.body.utr || '').replace(/\D/g, '');
   if (rows[0].status !== 'PENDING_VERIFY') fail('No payment is pending');
   if (utr.length !== 12) fail('Enter the 12-digit UTR');
@@ -667,7 +710,7 @@ app.get('/api/leaderboard', wrap(async (req, res) => {
   const agg = {};
   db.txns.filter(t => t.type === 'prize' && t.at >= since).forEach(t => { agg[t.uid] = (agg[t.uid] || 0) + t.amt; });
   const bw = {}; (db.botWins || []).filter(w => w.at >= since).forEach(w => { const o = bw[w.botId] = bw[w.botId] || { name: w.name, win: 0, bot: true }; o.win += w.amt; });
-  const rows = [...Object.entries(agg).map(([id, w]) => ({ name: db.users[id]?.username || '?', win: w })), ...Object.values(bw)].sort((a, b) => b.win - a.win).slice(0, 50); // bots carry bot:true
+  const rows = [...Object.entries(agg).filter(([id]) => db.users[id]).map(([id, w]) => ({ name: db.users[id]?.username || '?', win: w })), ...Object.values(bw)].sort((a, b) => b.win - a.win).slice(0, 50); // bots carry bot:true
   res.json(rows);
 }));
 
@@ -720,7 +763,7 @@ app.post('/api/fcm/register', wrap(async (req, res) => {
 }));
 app.get('/manifest.json', (q, r) => { r.type('application/manifest+json'); r.set('Cache-Control', 'no-cache'); r.sendFile(path.join(__dirname, 'manifest.json')); });
 app.get(['/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'], (q, r) => r.set('Cache-Control', 'public,max-age=86400').sendFile(path.join(__dirname, q.path.slice(1))));
-app.get('/.well-known/assetlinks.json', (q, r) => { r.type('application/json'); r.set('Cache-Control', 'no-cache'); r.sendFile(path.join(__dirname, 'assetlinks.json')); });
+app.get('/.well-known/assetlinks.json', (q, r) => { const f = path.join(__dirname, 'assetlinks.json'); if (!fsRaw.existsSync(f)) return r.status(404).end(); r.type('application/json'); r.set('Cache-Control', 'no-cache'); r.sendFile(f); });
 app.get('/sw.js', (q, r) => { r.set({ 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); r.type('application/javascript'); r.sendFile(path.join(__dirname, 'sw.js')); });
 
 // ====== DEPOSIT (ZAPUPI) ======
@@ -910,6 +953,7 @@ app.post('/api/admin/match', wrap(async (req, res) => {
   const data = { gameId: b.gameId, title: String(b.title || ''), image: b.image || '', time: new Date(b.time).getTime() || Date.now(), prize: num(b.prize), perKill: num(b.perKill), fee: num(b.fee), type: b.type || 'Solo', map: b.map || '', slots: Math.max(1, Math.floor(num(b.slots, 20))),
     ...(b.regDeadline !== undefined ? { regDeadline: b.regDeadline ? new Date(b.regDeadline).getTime() || 0 : 0 } : {}),
     ...(b.roomShowMins !== undefined ? { roomShowMins: Math.max(0, Math.floor(num(b.roomShowMins))) } : {}), roomId: b.roomId || '', roomPass: b.roomPass || '', rankPrizes: (Array.isArray(b.rankPrizes) ? b.rankPrizes : []).map(x => num(x)).filter(x => x > 0).slice(0, 50), splitPrize: !!b.splitPrize };
+  if (data.fee > 0 && !PAID) fail('Paid matches are switched off. Keep the entry fee at 0.');
   const botFlag = false;
   const botIds = Array.isArray(b.botIds) ? [...new Set(b.botIds.map(String))].filter(id => db.bots.some(x => x.id === id)) : undefined;
   let saved;
@@ -947,6 +991,7 @@ function cancelAndRefund(m, msg) {
   const wallet = [...new Set(js.filter(j => !j.noDebit && fee > 0).map(j => j.uid))], rest = [...new Set(js.map(j => j.uid))].filter(id => !owed.includes(id) && !wallet.includes(id));
   if (wallet.length) notify(wallet, 'Match cancelled: ' + m.title, msg || 'Entry fee has been refunded.');
   if (rest.length) notify(rest, 'Match cancelled: ' + m.title, 'This match will not be played.');
+  js.forEach(j => expire(m, j));
   db.joins = db.joins.filter(j => j.matchId !== m.id);
   m.status = 'cancelled'; m.cancelledAt = Date.now(); m.refunded = js.length;
   return js.length;
@@ -985,14 +1030,14 @@ function autoProcessMatches() {
     const n = cancelAndRefund(m, 'The match did not fill up, so it was cancelled and your entry fee was refunded. A new match has been scheduled for the next date at the same time.');
     if (m.scheduleId) {
       if (n > 0) { log(`Auto-cancel (not full) + refund ${n} player(s): ${m.title} (the daily schedule will create the next match automatically)`); tg(`❌ Match auto-cancelled (not full): ${m.title}\nRefunded ${n} player(s).`); }
-      db.matches = db.matches.filter(x => x.id !== m.id); changed++; continue; // removed from the matches list (no alert if nobody joined)
+      if (!m.expired) db.matches = db.matches.filter(x => x.id !== m.id); changed++; continue; // removed from the matches list (no alert if nobody joined)
     }
     let t = m.time + DAY; while (t <= now) t += DAY; // next date, same time (always in the future)
-    const { id, status, cancelledAt, result, fullNotified, rescheduledTo, autoCancelled, refunded, waitlist, dq, dqTeams, pts, released, disputes, resultAt, ...rest } = m;
+    const { id, status, cancelledAt, result, fullNotified, rescheduledTo, autoCancelled, refunded, waitlist, dq, dqTeams, pts, released, disputes, resultAt, expired, ...rest } = m;
     const nm = { ...rest, id: uid(), status: 'upcoming', time: t };
     if (m.regDeadline) nm.regDeadline = m.regDeadline + (t - m.time);
     db.matches.push(nm);
-    db.matches = db.matches.filter(x => x.id !== m.id);
+    if (!m.expired) db.matches = db.matches.filter(x => x.id !== m.id);
     if (n > 0) { log(`Auto-cancel (not full) + refund ${n} player(s): ${m.title} -> new match ${fT(t)}`); tg(`❌ Match auto-cancelled (not full): ${m.title}\nRefunded ${n} player(s). New match: ${fT(t)}`); }
     changed++;
   }
@@ -1076,6 +1121,7 @@ app.post('/api/admin/schedule', wrap(async (req, res) => {
     fee: num(b.fee), prize: num(b.prize), perKill: num(b.perKill), regMins: Math.max(0, Math.floor(num(b.regMins))), roomShowMins: Math.max(0, Math.floor(num(b.roomShowMins))),
     aheadHours: Math.min(72, Math.max(1, Math.floor(num(b.aheadHours, 24)))), startNo: Math.max(0, Math.floor(num(b.startNo))),
     rankPrizes: (Array.isArray(b.rankPrizes) ? b.rankPrizes : []).map(x => num(x)).filter(x => x > 0).slice(0, 50), splitPrize: !!b.splitPrize };
+  if (data.fee > 0 && !PAID) fail('Paid matches are switched off. Keep the entry fee at 0.');
   if (b.id) { const s = db.schedules.find(x => x.id === b.id); if (!s) fail('No schedule', 404); Object.assign(s, data); }
   else db.schedules.push({ id: uid(), seq: 0, ...data });
   log('Daily schedule saved: ' + (data.title || 'auto title') + ' @ ' + data.time + (data.endTime ? ' to ' + data.endTime + ' every ' + data.gapMins + ' min' : ''));
@@ -1156,7 +1202,7 @@ app.get('/api/admin/settings', wrap(async (req, res) => { admin(req); res.json(d
 app.post('/api/admin/settings', wrap(async (req, res) => {
   admin(req);
   const s = req.body || {};
-  ['appName', 'logo', 'announcement', 'maintenanceMsg', 'rules', 'format', 'refundPolicy', 'telegram', 'whatsapp', 'about', 'faq', 'terms', 'privacy', 'contact'].forEach(k => { if (typeof s[k] === 'string') db.settings[k] = s[k]; });
+  ['appName', 'logo', 'announcement', 'maintenanceMsg', 'rules', 'format', 'refundPolicy', 'telegram', 'whatsapp', 'about', 'faq', 'terms', 'privacy', 'contact', 'upiId'].forEach(k => { if (typeof s[k] === 'string') db.settings[k] = s[k]; });
   ['dailyReward', 'withdrawFee', 'maxWithdrawPerDay', 'signupBonus', 'referrerBonus', 'referralMinEntry', 'minDeposit', 'maxDeposit', 'minWithdraw'].forEach(k => { if (s[k] !== undefined) db.settings[k] = num(s[k]); });
   if (typeof s.googleClientId === 'string') db.settings.googleClientId = s.googleClientId.trim().slice(0, 200);
   ['chatAutoReply', 'chatHours'].forEach(k => { if (typeof s[k] === 'string') db.settings[k] = s[k].slice(0, 400); });
@@ -1169,7 +1215,7 @@ app.post('/api/admin/settings', wrap(async (req, res) => {
   if (s.theme && typeof s.theme === 'object') { const th = {}; ['bg', 's1', 's2', 'line', 'acc', 'lime', 'gold', 'hd'].forEach(k => { if (/^#[0-9a-fA-F]{6}$/.test(String(s.theme[k] || ''))) th[k] = s.theme[k]; }); db.settings.theme = th; }
   if (typeof s.maintenance === 'boolean') db.settings.maintenance = s.maintenance;
   if (typeof s.pushEnabled === 'boolean') db.settings.pushEnabled = s.pushEnabled;
-  if (s.images && typeof s.images === 'object') { const o = {}; ['loginBg','addCash','refer','promo','wallet','profile','paid','free'].forEach(k => { if (typeof s.images[k] === 'string' && s.images[k].length < 600) o[k] = s.images[k].trim(); }); db.settings.images = o; }
+  if (s.images && typeof s.images === 'object') { const o = {}; ['loginBg','addCash','refer','promo','wallet','profile','paid','free','appBg','matchHero','trophy'].forEach(k => { if (typeof s.images[k] === 'string' && s.images[k].length < 600) o[k] = s.images[k].trim(); }); db.settings.images = o; }
   if (Array.isArray(s.banners)) db.settings.banners = s.banners.filter(b => b && b.img).slice(0, 10);
   if (Array.isArray(s.depositBonus)) db.settings.depositBonus = s.depositBonus.map(x => ({ dep: num(x.dep), bonus: num(x.bonus) }));
   await save(); res.json({ ok: true });
@@ -1197,6 +1243,26 @@ app.post('/api/password', wrap(async (req, res) => {
   if (String(req.body.new || '').length < 6) fail('New password min 6 chars');
   u.hash = bcrypt.hashSync(String(req.body.new), 10); u.pv = (u.pv || 0) + 1; await save();
   res.json({ ok: true, token: jwt.sign({ id: u.id, pv: u.pv }, JWT_SECRET, { expiresIn: '60d' }) });
+}));
+app.post('/api/account/delete', wrap(async (req, res) => {
+  const u = user(req), id = u.id;
+  if (String(req.body.confirm || '').trim().toLowerCase() !== u.username) fail('Type your username to confirm');
+  const live = new Set(db.matches.filter(m => ['upcoming', 'ongoing'].includes(m.status)).map(m => m.id));
+  if (u.win > 0 || u.dep > 0 || db.payouts.some(p => p.uid === id && p.status !== 'PAID') || db.withdrawals.some(w => w.uid === id && w.status === 'pending') || db.joins.some(j => j.uid === id && j.noDebit && j.utr && live.has(j.matchId))) fail('You have money or a paid entry pending. Contact support first.');
+  db.joins = db.joins.filter(j => !(j.uid === id && live.has(j.matchId)));
+  db.joins.forEach(j => { if (j.uid === id) Object.assign(j, { contact: '', gid: '', ign: 'deleted' }); });
+  db.matches.forEach(m => {
+    if (m.waitlist) m.waitlist = m.waitlist.filter(w => w.uid !== id);
+    if (m.disputes) m.disputes = m.disputes.filter(d => d.uid !== id);
+    (m.result || []).forEach(r => { if (r.uid === id) r.username = r.ign = 'deleted'; });
+    if (m.expired) delete m.expired[id];
+  });
+  db.tickets = db.tickets.filter(t => t.uid !== id);
+  db.payouts.forEach(p => { if (p.uid === id) p.winner = 'deleted'; });
+  db.withdrawals.forEach(w => { if (w.uid === id) Object.assign(w, { username: 'deleted', upi: '' }); });
+  db.notices = db.notices.filter(n => !(n.to && n.to.length === 1 && n.to[0] === id));
+  delete db.users[id];
+  await save(); res.json({ ok: true });
 }));
 app.post('/api/daily', wrap(async (req, res) => {
   const u = user(req); const r = num(db.settings.dailyReward); const today = istDay();
@@ -1416,7 +1482,9 @@ app.post('/api/admin/payout/:id', wrap(async (req, res) => {
   if (p.status === 'PAID') fail('Already marked paid');
   if (status === 'PAID' && ref.length < 6) fail('Enter the UTR / reference');
   if (ref && db.payouts.some(x => x !== p && x.ref === ref)) fail('This UTR / reference is already used');
-  Object.assign(p, { status, ref, updatedAt: Date.now() }); await save(); res.json({ ok: true });
+  Object.assign(p, { status, ref, updatedAt: Date.now() });
+  if (status === 'PAID' && p.type !== 'refund' && !p.debited) { p.debited = true; debitPrize(p); }
+  await save(); res.json({ ok: true });
 }));
 
 // ====== MATCH MANAGE: room / message / kick / move ======
@@ -1491,7 +1559,8 @@ app.post('/api/admin/match/:id/room', wrap(async (req, res) => {
   admin(req); const m = MM(req);
   m.roomId = String(req.body.roomId || ''); m.roomPass = String(req.body.roomPass || '');
   if (req.body.roomShowMins !== undefined) m.roomShowMins = Math.max(0, Math.floor(num(req.body.roomShowMins)));
-  if (req.body.notify) notify(joinsOf(m).map(j => j.uid), 'Room details: ' + m.title, 'Room ID: ' + m.roomId + '\nPassword: ' + m.roomPass);
+  // same rule as matchView: only teams allowed to see the room
+  if (req.body.notify) notify([...new Set(joinsOf(m).filter(j => !j.status || j.status === 'CHECKED_IN' || (j.promoted && j.status === 'CONFIRMED')).map(j => j.uid))], 'Room details: ' + m.title, 'Room ID: ' + m.roomId + '\nPassword: ' + m.roomPass);
   log('Room updated: ' + m.title); await save(); res.json({ ok: true });
 }));
 app.post('/api/admin/match/:id/message', wrap(async (req, res) => {
@@ -1504,6 +1573,7 @@ app.post('/api/admin/match/:id/kick', wrap(async (req, res) => {
   const j = joinsOf(m).find(x => x.uid === b.uid && (b.slot === undefined || (x.slot === +b.slot && x.pos === +b.pos))); if (!j) fail('Player not found');
   const u = db.users[j.uid];
   if (u) { const back = j.noDebit ? 0 : num(m.fee); u.dep += back; if (joinsOf(m).filter(x => x.uid === j.uid).length <= 1) u.matches = Math.max(0, u.matches - 1); if (back) tx(u, 'credit', 'dep', back, 'Refund (removed): ' + m.title); notify([u.id], 'Removed from match', 'You were removed from ' + m.title + (back ? '. Your fee has been refunded.' : '. Contact support about your payment.')); }
+  refundDue(m, j, 1);
   db.joins = db.joins.filter(x => x !== j); m.fullNotified = false; log('Kick ' + (u && u.username) + ' from ' + m.title); await save(); res.json({ ok: true });
 }));
 app.post('/api/admin/match/:id/move', wrap(async (req, res) => {

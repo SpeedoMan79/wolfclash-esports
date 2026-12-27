@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "FF Scrims",
-  "short_name": "FF Scrims",
-  "description": "FF Scrims - play matches, win cash",
+  "name": "WolfClash",
+  "short_name": "WolfClash",
+  "description": "WolfClash - play matches, win cash",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",

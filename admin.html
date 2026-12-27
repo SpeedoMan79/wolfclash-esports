@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="color-scheme" content="light"><script>try{var t=localStorage.getItem("atheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FF Scrims Admin</title>
+<title>WolfClash Admin</title>
 <style>
 :root{--bg:#fff;--s1:#fff;--s2:#f5f6f8;--s3:#e9ecf1;--line:#e2e5ea;--tx:#1f2328;--mu:#667085;--ac:#2563eb;--g:#16a34a;--r:#dc2626;--gold:#b45309;--e:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -144,7 +144,7 @@ function tgTest(){run(async()=>{await api('/telegram-test',{})},'Telegram alert 
 function toggleNav(f){const a=document.querySelector('aside'),o=document.querySelector('.ov');if(!a)return;const on=f===undefined?!a.classList.contains('open'):f;a.classList.toggle('open',on);o&&o.classList.toggle('on',on)}
 function shell(title,body,actions){
   $('#app').innerHTML=`<div class="mt"><button class="hb" aria-label="Menu" onclick="toggleNav()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>${esc(title)}</b><button class="tb" aria-label="Dark / light mode" title="Dark / light mode" onclick="toggleTheme()"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div><div class="ov" onclick="toggleNav(false)"></div>
-  <div style="display:flex"><aside><h2>FF Scrims Admin<button class="o sm cx" onclick="toggleNav(false)">✕</button></h2>${NAV.map(n=>`${GRP[n[0]]?`<p class="gl">${GRP[n[0]]}</p>`:''}<a data-p="${n[0]}" class="${page==n[0]?'on':''}" onclick="page='${n[0]}';F={};show()">${ic(n[1])} ${n[2]}${n[3]&&ST[n[3]]?`<b>${ST[n[3]]}</b>`:''}</a>`).join('')}<a onclick="window.open('/','_blank')">${ic('app')} Open app</a><a onclick="try{localStorage.removeItem('atk')}catch{};location.reload()" style="color:var(--r)">${ic('out')} Logout</a><a onclick="payouts()">Payout log</a></aside>
+  <div style="display:flex"><aside><h2>WolfClash Admin<button class="o sm cx" onclick="toggleNav(false)">✕</button></h2>${NAV.map(n=>`${GRP[n[0]]?`<p class="gl">${GRP[n[0]]}</p>`:''}<a data-p="${n[0]}" class="${page==n[0]?'on':''}" onclick="page='${n[0]}';F={};show()">${ic(n[1])} ${n[2]}${n[3]&&ST[n[3]]?`<b>${ST[n[3]]}</b>`:''}</a>`).join('')}<a onclick="window.open('/','_blank')">${ic('app')} Open app</a><a onclick="try{localStorage.removeItem('atk')}catch{};location.reload()" style="color:var(--r)">${ic('out')} Logout</a><a onclick="payouts()">Payout log</a></aside>
   <main><div class="top"><h1>${esc(title)}</h1>${actions||''}</div>${body}</main></div>`}
 
 async function show(){
@@ -242,7 +242,7 @@ async custom(){
   const cp=(k,l)=>`<div class="cp"><label style="margin:0">${l}</label><input type="color" id="t_${k}" value="${th[k]||D[k]}"></div>`;
   const PRE=[['Arena violet (default)',D],['Ocean blue',{hd:'#0B4F82',bg:'#0A1730',s1:'#122649',s2:'#1B3566',line:'#25437A',acc:'#3B82F6',lime:'#FFD23F',gold:'#FBBF24'}],['Purple',{hd:'#4C1D95',bg:'#140B2E',s1:'#21134A',s2:'#2E1B66',line:'#43298A',acc:'#8B5CF6',lime:'#F59E0B',gold:'#FBBF24'}],['Green',{hd:'#065F46',bg:'#06190F',s1:'#0D2B1B',s2:'#14402A',line:'#1F5C3D',acc:'#10B981',lime:'#A3E635',gold:'#FBBF24'}],['Red',{hd:'#991B1B',bg:'#1A0A0A',s1:'#2B1111',s2:'#411919',line:'#6B2626',acc:'#EF4444',lime:'#FBBF24',gold:'#FDE68A'}],['Orange',{hd:'#9A3412',bg:'#190F07',s1:'#2A1A0D',s2:'#3F2813',line:'#6B4220',acc:'#F97316',lime:'#84CC16',gold:'#FCD34D'}],['Black',{hd:'#111827',bg:'#000000',s1:'#111111',s2:'#1C1C1C',line:'#2E2E2E',acc:'#3B82F6',lime:'#22C55E',gold:'#FBBF24'}]];
   window._PRE=PRE;
-  const imgs=[['loginBg','Login background'],['addCash','Add cash banner'],['refer','Refer & earn image'],['promo','Promo code image'],['wallet','Wallet image'],['profile','Profile image'],['paid','Paid matches card'],['free','Free matches card']];
+  const imgs=[['loginBg','Login background'],['addCash','Add cash banner'],['refer','Refer & earn image'],['promo','Promo code image'],['wallet','Wallet image'],['profile','Profile image'],['paid','Paid matches card'],['free','Free matches card'],['appBg','App background (all screens)'],['matchHero','Default match banner'],['trophy','Prize pool trophy']];
   const faqRow=(q='',an='')=>`<div class="ed" style="align-items:flex-start"><input class="fq" placeholder="Question" value="${esc(q)}"><textarea class="fa" rows="2" placeholder="Answer" style="flex:2">${esc(an)}</textarea><button class="sm r" onclick="this.parentNode.remove()">✕</button></div>`;
   window._faqRow=faqRow;
   const lnRow=(l='',u='')=>`<div class="ed"><input class="ml" placeholder="Label (e.g. Join our community)" value="${esc(l)}"><input class="mu2" placeholder="https://..." value="${esc(u)}"><button class="sm r" onclick="this.parentNode.remove()">✕</button></div>`;
@@ -280,7 +280,7 @@ async settings(){
   const s=await api('/settings');window.SS=s;
   const tx=(k,l,t='text')=>`<div><label>${l}</label><input id="s_${k}" type="${t}" value="${esc(s[k])}"></div>`;
   const ta=(k,l,r=4)=>`<label>${l}</label><textarea id="s_${k}" rows="${r}">${esc(s[k])}</textarea>`;
-  shell('Settings',`<div class="card"><h3>General</h3><div class="row">${tx('appName','App name')}<div>${imgF('s_logo','Logo',s.logo)}</div></div><div class="row">${tx('telegram','Telegram link')}${tx('whatsapp','WhatsApp link')}${tx('contact','Contact / support')}</div>${ta('announcement','Announcement (scrolling text)',2)}
+  shell('Settings',`<div class="card"><h3>General</h3><div class="row">${tx('appName','App name')}<div>${imgF('s_logo','Logo',s.logo)}</div></div><div class="row">${tx('telegram','Telegram link')}${tx('whatsapp','WhatsApp link')}${tx('contact','Contact / support')}${tx('upiId','UPI ID for entry fees')}</div>${ta('announcement','Announcement (scrolling text)',2)}
   <div style="margin:10px 0"><button class="o" onclick="tgTest()">Send test Telegram alert</button></div>
   <div class="sw ${s.pushEnabled===false?'':'on'}" id="s_push" onclick="this.classList.toggle('on')"><i></i><span>Push notifications enabled (users can receive phone alerts)</span></div>
   <div class="sw ${s.maintenance?'on':''}" id="s_mnt" onclick="this.classList.toggle('on')"><i></i><span>Maintenance mode (users blocked)</span></div>${ta('maintenanceMsg','Maintenance message',2)}</div>
@@ -297,7 +297,7 @@ async logs(){const c=await api('/chart');shell('Activity Log',`<div class="card"
 /* ---- actions ---- */
 function addRow(id,h){const d=document.createElement('div');d.className='ed';d.innerHTML=h.replace(/&quot;/g,'"')+'<button class="sm r" onclick="this.parentNode.remove()">✕</button>';document.getElementById(id).appendChild(d)}
 async function saveSet(){
-  const o={};['appName','logo','telegram','whatsapp','contact','announcement','maintenanceMsg','rules','format','refundPolicy','about','faq','terms','privacy','minDeposit','maxDeposit','minWithdraw','withdrawFee','maxWithdrawPerDay','signupBonus','referrerBonus','referralMinEntry','dailyReward'].forEach(k=>{o[k]=$('#s_'+k).value});
+  const o={};['appName','logo','telegram','whatsapp','contact','upiId','announcement','maintenanceMsg','rules','format','refundPolicy','about','faq','terms','privacy','minDeposit','maxDeposit','minWithdraw','withdrawFee','maxWithdrawPerDay','signupBonus','referrerBonus','referralMinEntry','dailyReward'].forEach(k=>{o[k]=$('#s_'+k).value});
   o.maintenance=$('#s_mnt').classList.contains('on');
   o.depositBonus=[...document.querySelectorAll('#tiers .ed')].map(r=>{const i=r.querySelectorAll('input');return{dep:+i[0].value,bonus:+i[1].value}}).filter(x=>x.dep>0);
   o.banners=[...document.querySelectorAll('#bans .ed')].map(r=>({img:r.querySelector('.bi').value.trim(),link:r.querySelector('.bl').value.trim()})).filter(x=>x.img);
@@ -434,7 +434,7 @@ function saveCustom(){
   const o={googleClientId:$('#c_gid').value.trim(),chatEnabled:on('c_chat'),chatHours:$('#c_hours').value,chatAutoReply:$('#c_auto').value,chatQuick:lines('c_quick'),chatCanned:lines('c_canned'),features:{},theme:{},images:{}};
   ['addCash','withdraw','daily','referral','promo','leaderboard','rules','google'].forEach(k=>o.features[k]=on('f_'+k));
   if(on('t_on'))['hd','bg','s1','s2','line','acc','lime','gold'].forEach(k=>o.theme[k]=$('#t_'+k).value);
-  ['loginBg','addCash','refer','promo','wallet','profile','paid','free'].forEach(k=>{const v=$('#im_'+k).value.trim();if(v)o.images[k]=v});
+  ['loginBg','addCash','refer','promo','wallet','profile','paid','free','appBg','matchHero','trophy'].forEach(k=>{const v=$('#im_'+k).value.trim();if(v)o.images[k]=v});
   o.faqList=[...document.querySelectorAll('#faqs .ed')].map(r=>({q:r.querySelector('.fq').value.trim(),a:r.querySelector('.fa').value.trim()})).filter(x=>x.q&&x.a);
   o.menuLinks=[...document.querySelectorAll('#mlinks .ed')].map(r=>({label:r.querySelector('.ml').value.trim(),url:r.querySelector('.mu2').value.trim()})).filter(x=>x.label&&x.url);
   run(()=>api('/settings',o),'Saved ✓ (users see changes on next app open)')}
